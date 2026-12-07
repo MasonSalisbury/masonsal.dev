@@ -11,6 +11,7 @@
     "smoke": "node scripts/smoke-fig.mjs",
     "studio": "node scripts/studio.mjs",
     "narration": "node scripts/lib-script.mjs",
+    "og": "node scripts/build-og.mjs",
     "deploy": "astro build && wrangler deploy",
     "audio": ".venv-audio\\Scripts\\python scripts/build-audio.py"
   },

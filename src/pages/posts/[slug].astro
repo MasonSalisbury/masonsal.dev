@@ -11,7 +11,7 @@ const { post } = Astro.props;
 const { Content } = post;
 // A recording is optional. When both files exist in public/audio/, set `audio: true` in the post's frontmatter.
 // The address carries the file's save time, so a rebuilt recording is never played from the browser's old copy.
-import { statSync } from 'node:fs';
+import { statSync, existsSync } from 'node:fs';
 const stamp = (name) => { try { return Math.round(statSync(`public/audio/${name}`).mtimeMs).toString(36); } catch { return '0'; } };
 const audio = post.audio ? `/audio/${post.slug}.mp3?v=${stamp(post.slug + '.mp3')}` : '';
 const timings = post.audio ? `/audio/${post.slug}.json?v=${stamp(post.slug + '.json')}` : '';
@@ -30,7 +30,9 @@ const ld = {
   ...(m.repo ? { isBasedOn: m.repo } : {}),
 };
 ---
-<Base title={post.title} description={post.description} bodyClass="pg-post" skipTo="art" noindex={post.draft}>
+<Base title={post.title} description={post.description} bodyClass="pg-post" skipTo="art" noindex={post.draft}
+  image={existsSync(`public/og/${post.slug}.png`) ? `/og/${post.slug}.png` : undefined} article={{ date: post.date }}
+  cardTitle={post.subtitle ? `${post.title}: ${post.subtitle}` : post.title}>
 <Fragment slot="head">
   <link rel="alternate" type="text/markdown" href={m.text} title="This post as plain text, figures as tables">
   {m.audio && <link rel="alternate" type="audio/mpeg" href={m.audio.href} title="This post read by the author">}

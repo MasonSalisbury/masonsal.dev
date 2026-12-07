@@ -12,7 +12,7 @@ import beats from '../shorts/memory-not-context.json' with { type: 'json' };
 
 const html = document.documentElement;
 const reduce = () => !!(window.AGSite && window.AGSite.reduce);
-const drawP = (el, p) => { el.style.strokeDasharray = '1 1'; el.style.strokeDashoffset = String(1 - clamp(p)); };
+const drawP = (el, p) => { const q = clamp(p); el.style.strokeDasharray = '1 1'; el.style.strokeDashoffset = String(1 - q); el.style.visibility = q > 0 ? '' : 'hidden'; };
 const POST = { slug: 'memory-not-context', title: 'Memory, Not Context' };
 const onPost = () => !!document.querySelector(`[data-podcast][data-slug="${POST.slug}"]`);
 

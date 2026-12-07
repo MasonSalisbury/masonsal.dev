@@ -34,7 +34,9 @@ export function svg(body, w, h, label) {
   return s;
 }
 /** Draw a path in from 0..1. The path needs pathLength="1". */
-export const draw = (el, p) => { el.style.strokeDasharray = '1 1'; el.style.strokeDashoffset = String(1 - clamp(p)); };
+// A line not yet drawn is hidden outright: with round ends, a dash of length zero still shows as a dot at the line's
+// start (two of them sat in the rebuild walkthrough before their step).
+export const draw = (el, p) => { const q = clamp(p); el.style.strokeDasharray = '1 1'; el.style.strokeDashoffset = String(1 - q); el.style.visibility = q > 0 ? '' : 'hidden'; };
 export const cls = (el, c, on) => { if (el) el.classList.toggle(c, !!on); };
 export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** True below the 900px breakpoint, where figures sit inline at full column width. */

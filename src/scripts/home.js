@@ -78,8 +78,8 @@ if (fan) {
 const blog = document.querySelector('[data-blog]');
 if (blog && !reduce() && !html.classList.contains('still')) {
   const b = blog.querySelector('.bl-b'), posts = blog.querySelector('.bl-posts');
-  const WORDS = ['project ', 'thought ', 'nonsense ', 'vibe ', 'claude ', 'whimsy ', 'shower thought ', 'justifying a $100 monthly subscription ',
-    'developing AI psychosis ', 'atrophying skills '];
+  const WORDS = ['nonsense ', 'vibe ', 'claude ', 'whimsy ', 'shower thought ', 'justifying a $100 monthly subscription ',
+    'developing AI psychosis ', 'atrophying skills ', 'side quest ', 'yap ', 'hubris ', 'scope creep ', 'artisanal slop ', 'doing a breakthrough '];
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const type = async (to, per) => {
     while (b.textContent.length) { b.textContent = b.textContent.slice(0, -1); await wait(per * 0.6); }

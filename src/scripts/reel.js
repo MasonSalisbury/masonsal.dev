@@ -78,7 +78,7 @@ function chart(g, label) {
   const L = 52, R = W - 26, T = 92, B = 316;
   const X = x => L + (x / traces.turns) * (R - L), Y = k => B - (k / 1000) * (B - T);
   [[0, '0'], [200, '200k'], [500, '500k'], [1000, '1M']].forEach(([k, l]) => { S('line', { x1: L, x2: R, y1: Y(k), y2: Y(k), class: 'r-grid' }, g); txt(g, L - 8, Y(k) + 4, l, 'r-tx', 'end'); });
-  txt(g, (L + R) / 2, B + 22, label, 'r-tx');
+  txt(g, W / 2, B + 22, label, 'r-tx');                    // centred on the frame, not the plot: a long label has equal room both sides
   let n = 0;
   const line = (run, c) => {
     const id = 'rc' + (n++) + Math.random().toString(36).slice(2, 6);
@@ -91,9 +91,10 @@ function chart(g, label) {
 
 SHOTS.ramp = g => {
   txt(g, W / 2, 62, 'one long session', 'r-k');
-  const c = chart(g, 'context size over 120 turns · OpenCode, real run');
+  const c = chart(g, 'context over 120 turns · OpenCode, real run');
   const ramp = c.line(OC, 'c-oc');
-  const marks = OC.events.map(([turn, before]) => { const t = txt(g, c.X(turn - 0.5), c.Y(before) - 12, 'compaction', 'r-lab c-early'); return { t, f: turn / traces.turns }; });
+  // each label ends at its cliff, so the last one stays inside the frame and none of them touch
+  const marks = OC.events.map(([turn, before]) => { const t = txt(g, c.X(turn) + 4, c.Y(before) - 12, 'compaction', 'r-lab c-early', 'end'); return { t, f: turn / traces.turns }; });
   const q = txt(g, W / 2, 372, 'what if it didn’t have to forget?', 'r-q');
   const pQ = said(0, /^What$/);
   return p => {

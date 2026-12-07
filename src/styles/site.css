@@ -196,3 +196,19 @@ html.still .fig:not(.on){opacity:1!important;filter:none!important}
 .np .np-fig{align-items:safe center;padding:10px 4px 4px}
 .np .np-fig>.flt{max-height:none;overflow:visible;margin-inline:auto}
 .np .np-meter{height:28px}
+
+/* The short version in the light theme: the same shots on cream, no glows (as on the rest of the light site).
+   Light applies when the reader chose it, or chose nothing and their device is not set to dark. */
+:root[data-theme="light"] .reel{
+  --bg:#F5EFE1; --surface:#EDE5D3; --text:#272744; --muted:#716E86; --cyan:#2F8F84; --pink:#C2608E; --violet:#7468C2; --brass:#A1823F;
+  --rule:rgba(39,39,68,.16); --wash:rgba(47,143,132,.13); --bloom:0 0 0 transparent; --gf:none; --gf-b:none; color-scheme:light;
+  --rl-stage:radial-gradient(120% 70% at 50% 34%,#FBF6EA 0%,#F1E9D8 66%); --rl-veil:rgba(60,52,38,.42); --rl-shadow:0 30px 100px -30px rgba(60,48,20,.45),0 0 0 6px rgba(39,39,68,.05);
+  --rl-faint:rgba(39,39,68,.2); --rl-fainter:rgba(39,39,68,.08); --rl-faintest:rgba(39,39,68,.035); --rl-panel:rgba(245,239,225,.78); --rl-on-brass:#FFFDF6;
+  --rl-glow:none; --rl-tint:rgba(47,143,132,.12)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .reel{
+  --bg:#F5EFE1; --surface:#EDE5D3; --text:#272744; --muted:#716E86; --cyan:#2F8F84; --pink:#C2608E; --violet:#7468C2; --brass:#A1823F;
+  --rule:rgba(39,39,68,.16); --wash:rgba(47,143,132,.13); --bloom:0 0 0 transparent; --gf:none; --gf-b:none; color-scheme:light;
+  --rl-stage:radial-gradient(120% 70% at 50% 34%,#FBF6EA 0%,#F1E9D8 66%); --rl-veil:rgba(60,52,38,.42); --rl-shadow:0 30px 100px -30px rgba(60,48,20,.45),0 0 0 6px rgba(39,39,68,.05);
+  --rl-faint:rgba(39,39,68,.2); --rl-fainter:rgba(39,39,68,.08); --rl-faintest:rgba(39,39,68,.035); --rl-panel:rgba(245,239,225,.78); --rl-on-brass:#FFFDF6;
+  --rl-glow:none; --rl-tint:rgba(47,143,132,.12)}}
+:root[data-theme="light"] .rw.now,:root[data-theme="light"] .rw.num.now{text-shadow:none}

@@ -4,7 +4,7 @@
      POST /e                       a page reporting something a visitor did (see src/scripts/track.js)
      /llms.txt, /posts/*.md,       counted by who fetched them (which agent or tool), then served as usual
        /rss.xml
-     /stats, /stats.json           the numbers
+     /stats/<key>, /stats/<key>/json   the numbers, at an address that is not written down anywhere in this repo
 
    What is kept: a count per day, per event, per post. No cookies, no addresses, nothing about a person. It lives in
    a D1 database (binding STATS), one row per (day, event, post, detail) with a running count. */
@@ -21,6 +21,21 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const DETAIL = /^[a-z0-9][a-z0-9.-]{0,60}$/;
 
 const day = () => new Date().toISOString().slice(0, 10);
+
+/* The stats address. This repository is public, so the address can't be in the code or the config. The first
+   request to /stats/setup makes a random key, keeps it in the database and shows it once; after that /stats/setup
+   answers like any missing page, and the numbers are only at /stats/<key>. To change the key, delete the row
+   `stats_key` from the `meta` table (Cloudflare dashboard, D1, the database's console) and open /stats/setup again. */
+async function statsKey(db, create) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run();
+  const row = await db.prepare("SELECT v FROM meta WHERE k = 'stats_key'").first();
+  if (row) return { key: row.v, fresh: false };
+  if (!create) return { key: null, fresh: false };
+  const key = [...crypto.getRandomValues(new Uint8Array(15))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 26);
+  await db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('stats_key', ?1)").bind(key).run();
+  const now = await db.prepare("SELECT v FROM meta WHERE k = 'stats_key'").first();
+  return { key: now.v, fresh: now.v === key };
+}
 
 let ready = false;
 async function table(db) {
@@ -72,7 +87,7 @@ async function numbers(env, days) {
 }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function page({ days, since, rows }) {
+function page({ days, since, rows }, base) {
   const sum = (f) => rows.filter(f).reduce((a, r) => a + r.n, 0);
   const slugs = [...new Set(rows.filter(r => r.event === 'view').map(r => r.slug))].sort((a, b) => sum(r => r.event === 'view' && r.slug === b) - sum(r => r.event === 'view' && r.slug === a));
   const cell = (slug, e) => sum(r => r.slug === slug && r.event === e);
@@ -95,7 +110,7 @@ function page({ days, since, rows }) {
 p{color:#938FB8;margin:0 0 6px;max-width:70ch}a{color:#7FEBDC}.x{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(227,224,244,.12);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}thead th{font-weight:500;color:#938FB8;font-size:12.5px;white-space:normal;vertical-align:bottom}tbody th{font-weight:500}i{color:#938FB8;font-style:normal;font-size:12px;margin-left:4px}</style></head><body><main>
 <h1>masonsal.dev, the last ${days} days</h1>
-<p>Since ${esc(since)}. Counts of things that happened, not of people: one visitor opening a post twice counts twice. Nothing here identifies anyone. Other ranges: <a href="?days=7">7</a> · <a href="?days=30">30</a> · <a href="?days=90">90</a> · <a href="?days=365">365</a> · <a href="/stats.json?days=${days}">raw numbers</a>.</p>
+<p>Since ${esc(since)}. Counts of things that happened, not of people: one visitor opening a post twice counts twice. Nothing here identifies anyone. Other ranges: <a href="?days=7">7</a> · <a href="?days=30">30</a> · <a href="?days=90">90</a> · <a href="?days=365">365</a> · <a href="${base}/json?days=${days}">raw numbers</a>.</p>
 <h2>By page</h2><p>Small percentages after a number are its share of the column it follows from: of everyone who opened the page, or of everyone who started.</p><div class="x">${pages}</div>
 <h2>How far people got</h2><div class="x">${depth}</div>
 <h2>Agents and tools reading the plain-text files</h2><p>Counted on the server by the name each one gives, so this includes readers that never run the page's scripts.</p><div class="x">${agents}</div>
@@ -109,20 +124,30 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/e') return request.method === 'POST' ? await report(request, env) : new Response(null, { status: 405 });
-      if (url.pathname === '/stats' || url.pathname === '/stats.json') {
+      if (url.pathname.startsWith('/stats')) {
+        const headers0 = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+        if (!env.STATS) return env.ASSETS.fetch(request);
+        if (url.pathname === '/stats/setup') {
+          const made = await statsKey(env.STATS, true);
+          return made.fresh ? new Response(`The stats page is at ${url.origin}/stats/${made.key}\nThis address is shown once. Keep it.\n`, { headers: { ...headers0, 'Content-Type': 'text/plain; charset=utf-8' } }) : env.ASSETS.fetch(request);
+        }
+        const m = url.pathname.match(/^\/stats\/([a-z0-9]{20,40})(\/json)?$/);
+        const { key } = await statsKey(env.STATS, false);
+        if (!m || !key || m[1] !== key) return env.ASSETS.fetch(request);        // wrong or no key: an ordinary "not found"
+        const asJson = !!m[2];
         const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days') || '30', 10) || 30));
         const data = await numbers(env, days);
         const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
-        return url.pathname === '/stats.json'
+        return asJson
           ? new Response(JSON.stringify(data), { headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' } })
-          : new Response(page(data), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
+          : new Response(page(data, url.pathname), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
       }
       // the plain-text files: note who asked, then serve the file as usual (counting must never get in the way)
       if (request.method === 'GET') ctx.waitUntil(count(env, 'agent', url.pathname.replace(/^\/(posts\/)?/, '').replace(/[^a-z0-9.-]/gi, '-').toLowerCase().slice(0, 60) || 'x', family(request.headers.get('User-Agent') || '')).catch(() => {}));
     } catch (err) {
       console.error(err);
       if (url.pathname === '/e') return new Response(null, { status: 204 });
-      if (url.pathname.startsWith('/stats')) return new Response('The numbers could not be read just now.', { status: 500 });
+      if (url.pathname.startsWith('/stats')) return env.ASSETS.fetch(request);
     }
     return env.ASSETS.fetch(request);
   },

@@ -64,8 +64,17 @@ function markNumbers(block) {
   });
 }
 
+// A tap on Listen before start-up has finished (figures and timings still loading) used to do nothing. Remember it.
+let earlyTap = false;
+const noteEarlyTap = e => { if (e.target.closest && e.target.closest('[data-pc-toggle]')) earlyTap = true; };
+document.addEventListener('click', noteEarlyTap);
+
 async function start() {
   if (!root) return;
+  // The players are marked hidden in the markup so tools reading the page as text skip their buttons. Hand them to
+  // the stylesheet first thing: done at the end of start-up, anything going wrong before it left the phone player
+  // invisible, and listening fell back to the scrolling page.
+  document.querySelectorAll('.dock[hidden], .np[hidden], .minibar[hidden]').forEach(el => el.removeAttribute('hidden'));
   const art = root.querySelector('.art');
   const slug = root.dataset.slug;
   let reg = null;
@@ -403,10 +412,14 @@ async function start() {
     npHeld.ph.replaceWith(...npHeld.nodes);
     npHeld = null; layout();
   }
+  // The figure on the phone player's stage: the one beside this sentence, or else the last one before it, so a
+  // paragraph with no figure keeps the previous picture up. Before the first figure there is none, which also
+  // clears the stage when the listener scrubs back to the start.
+  const npRunAt = i => { for (let k = i; k >= 0; k--) if (sentRun[k]) return sentRun[k]; return null; };
   function npShow(run) {
     if (!npFig || desk.matches || html.classList.contains('np-closed')) return;
     const list = run ? figsOfRun(run) : [];
-    if (!list.length) return;
+    if (!list.length) { npRestore(); return; }                  // nothing to show here (the intro): clear the stage
     if (npHeld && npHeld.run === run) return;
     npRestore();
     const fl = list[0].el.closest('.flt');
@@ -478,7 +491,7 @@ async function start() {
     const b = s.closest('.blk'); if (b) b.classList.add('p-now');
     document.querySelectorAll('[data-pc-sec]').forEach(e => { e.textContent = secName(i); });
     captions(i);
-    npShow(sentRun[i]);
+    npShow(npRunAt(i));
     if (follow && html.classList.contains('pc-on')) scrollToSentence(s);
   }
   let lastWordEl = null, lastCapWord = null, lastTimeTxt = '';
@@ -571,7 +584,7 @@ async function start() {
       else if (t.hasAttribute('data-pc-follow')) { follow = true; html.classList.remove('pc-detached'); scrollToSentence(sents[cur]); }
       else if (t.hasAttribute('data-pc-step')) { const k = clamp(cur + +t.dataset.pcStep, 0, sents.length - 1); seek(starts[k] + 0.001); }
       else if (t.hasAttribute('data-np-close')) { npRestore(); html.classList.add('np-closed'); follow = true; scrollToSentence(sents[cur]); }
-      else if (t.hasAttribute('data-np-open')) { html.classList.remove('np-closed'); npHeld = null; npShow(sentRun[cur]); captions(cur); }
+      else if (t.hasAttribute('data-np-open')) { html.classList.remove('np-closed'); npHeld = null; npShow(npRunAt(cur)); captions(cur); }
       return;
     }
     if (e.target.closest('.fig, a, button')) return;
@@ -620,8 +633,8 @@ async function start() {
     }
   }
   if (qp.has('listen')) seek(+qp.get('listen') || 0);
-  // The players are marked hidden in the markup so tools reading the page as text skip their buttons. Hand them to the stylesheet.
-  document.querySelectorAll('.dock[hidden], .np[hidden], .minibar[hidden]').forEach(el => el.removeAttribute('hidden'));
   html.classList.add('post-ready');
+  document.removeEventListener('click', noteEarlyTap);
+  if (earlyTap && !html.classList.contains('pc-on')) play();   // opens the player; a browser may still ask for one more tap to start sound
 }
 start();

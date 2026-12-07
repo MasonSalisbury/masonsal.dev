@@ -4,7 +4,7 @@ export const site = {
   author: 'Mason Salisbury',
   // Never shown on a page: it is the home page's line in search results, link previews, llms.txt and the feed.
   // Taken from Mason's own about text.
-  description: 'Mason Salisbury’s blog: current projects, past retrospectives, and thought pieces.',
+  description: 'Mason’s blog: current projects, past retrospectives, and thought pieces.',
   title: 'Projects, Thoughts, and Vibes',
   role: 'senior software engineer · Phoenix, AZ',
   about: [

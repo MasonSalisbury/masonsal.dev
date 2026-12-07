@@ -398,6 +398,8 @@ async function start() {
   let npHeld = null;
   function npRestore() {
     if (!npHeld) return;
+    if (npRO) { npRO.disconnect(); npRO = null; }
+    npHeld.nodes.forEach(n => { n.style.zoom = ''; n.style.width = ''; }); npZoom = 1;
     npHeld.ph.replaceWith(...npHeld.nodes);
     npHeld = null; layout();
   }
@@ -413,6 +415,41 @@ async function start() {
     npFig.replaceChildren(fl);
     npHeld = { nodes: [fl], ph, run };
     list.forEach(f => { f.api && f.api.resize && f.api.resize(); f.frame && f.frame.resize(); });
+    npWatch(fl);
+  }
+  // The phone player gives the figure whatever height the captions and controls leave. A figure taller than that
+  // used to be cut off at the bottom; now it is scaled down to fit, and re-fitted whenever it grows or shrinks
+  // (several figures change height as they play).
+  let npRO = null, npZoom = 1;
+  function npFit() {
+    const fl = npFig && npFig.firstElementChild;
+    if (!fl) return;
+    const cs = getComputedStyle(npFig);
+    const room = npFig.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 8;
+    let tall = 0;
+    for (const c of fl.children) tall += c.getBoundingClientRect().height;
+    tall += (fl.children.length - 1) * 10 * npZoom;                       // as drawn now, at the current scale
+    let z = npZoom;
+    if (room <= 40 || !tall) z = 1;
+    else if (fl.querySelector('.fig-b > svg')) {
+      // A drawing keeps its proportions: scale it as a picture, narrower by the same factor (left at full width
+      // it would grow straight back to fill it).
+      z = Math.min(1, Math.max(0.5, room / (tall / npZoom)));
+    } else if (tall > room + 1) z = Math.max(0.5, npZoom * room / tall);    // text figures keep the full width and
+    else if (npZoom < 1 && tall < room * 0.82) z = Math.min(1, npZoom * room * 0.96 / tall);   // re-wrap as they scale
+    if (Math.abs(z - npZoom) < 0.01) return;
+    npZoom = z; fl.style.zoom = z === 1 ? '' : z.toFixed(3);
+    fl.style.width = z !== 1 && fl.querySelector('.fig-b > svg') ? (z * 100).toFixed(1) + '%' : '';
+  }
+  function npWatch(fl) {
+    if (npRO) npRO.disconnect();
+    npZoom = 1; fl.style.zoom = ''; fl.style.width = '';
+    if (!('ResizeObserver' in window)) { npFit(); return; }
+    npRO = new ResizeObserver(npFit);
+    npRO.observe(npFig); [...fl.children].forEach(c => npRO.observe(c));
+    // and directly: the player may still be hidden at this moment (no height to measure yet), and an observer's
+    // first report can be late
+    npFit(); requestAnimationFrame(npFit); setTimeout(npFit, 120); setTimeout(npFit, 600);
   }
   const capPrev = np && np.querySelector('.np-prev'), capNow = np && np.querySelector('.np-now'), capNext = np && np.querySelector('.np-next');
   let capWords = [];
@@ -420,7 +457,15 @@ async function start() {
     if (!capNow || i < 0) return;
     capPrev.textContent = sents[i - 1] ? sents[i - 1].textContent : '';
     capNext.textContent = sents[i + 1] ? sents[i + 1].textContent : '';
+    const cap = capNow.parentElement; cap.classList.remove('np-tight', 'np-solo');
     capNow.replaceChildren(); capWords = sentWords[i].map((w, k) => { if (k) capNow.appendChild(document.createTextNode(' ')); const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.textContent; capNow.appendChild(sp); return sp; });
+    // The caption area has a fixed height, so the figure above it never moves. A long sentence takes the room of
+    // the line before it, then of the line after it, instead of pushing the figure up.
+    // (the lines are stacked from the bottom, so what doesn't fit sticks out of the top: add the heights up)
+    const over = () => [capPrev, capNow, capNext].reduce((h, el) => h + (el.offsetHeight ? el.offsetHeight + 6 : 0), -6) > cap.clientHeight + 1;
+    if (over()) cap.classList.add('np-tight');
+    if (over()) cap.classList.add('np-solo');
+    npFit();
   }
   function setCur(i, force) {
     if (i === cur && !force) return;
@@ -467,6 +512,7 @@ async function start() {
     else { if (last == null) last = ts; pos += Math.min(0.25, (ts - last) / 1000) * speeds[speedIdx]; last = ts; }
     if (pos >= total || (audio && audio.ended)) { pos = total - 0.001; paint(); end(); return; }
     paint();
+    if (npHeld) npFit();
     raf = requestAnimationFrame(tick);
   }
   function labels() {

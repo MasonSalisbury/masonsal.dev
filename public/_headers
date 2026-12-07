@@ -1,0 +1,7 @@
+# Plain-text files carry curly quotes and dashes; say they are UTF-8 so no reader has to guess.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+/posts/*.md
+  Content-Type: text/markdown; charset=utf-8

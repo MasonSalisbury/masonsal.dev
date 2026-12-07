@@ -2,7 +2,9 @@
 export const site = {
   name: 'mason/log',
   author: 'Mason Salisbury',
-  description: 'Mason Salisbury’s project log: things built, measured, and occasionally broken.',
+  // Never shown on a page: it is the home page's line in search results, link previews, llms.txt and the feed.
+  // Taken from Mason's own about text.
+  description: 'Mason Salisbury’s blog: current projects, past retrospectives, and thought pieces.',
   title: 'Projects, Thoughts, and Vibes',
   role: 'senior software engineer · Phoenix, AZ',
   about: [

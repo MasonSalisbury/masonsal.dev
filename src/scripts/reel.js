@@ -14,6 +14,7 @@ const html = document.documentElement;
 const reduce = () => !!(window.AGSite && window.AGSite.reduce);
 const drawP = (el, p) => { const q = clamp(p); el.style.strokeDasharray = '1 1'; el.style.strokeDashoffset = String(1 - q); el.style.visibility = q > 0 ? '' : 'hidden'; };
 const POST = { slug: 'memory-not-context', title: 'Memory, Not Context' };
+import { track } from './track.js';
 const onPost = () => !!document.querySelector(`[data-podcast][data-slug="${POST.slug}"]`);
 
 /* ---------- script: src/shorts/<slug>.json, one entry per beat ---------- */
@@ -346,6 +347,7 @@ function setBeat(b) {
   chEl.textContent = `${b + 1}/${BEATS.length} · ${BEATS[b].ch}`;
   root.querySelector('.rl-sr').textContent = BEATS[b].line;
   root.classList.toggle('at-end', BEATS[b].shot === 'end');
+  if (BEATS[b].shot === 'end' && root.classList.contains('open')) track('short_done', POST.slug);
   root.dataset.beat = b;
 }
 function subtitles(b, local) {
@@ -415,6 +417,7 @@ async function open(from) {
   opener = from || document.activeElement;
   html.classList.add('reel-open');
   root.classList.add('open');
+  track('short_open', POST.slug);
   beat = -1; seek(0); play();
   setTimeout(() => { const x = root.querySelector('.rl-x'); if (x) x.focus(); }, 30);
 }

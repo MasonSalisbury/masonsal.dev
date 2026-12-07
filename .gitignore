@@ -9,3 +9,4 @@ recordings/
 .venv-enhance/
 __pycache__/
 .wrangler/
+.wrangler/

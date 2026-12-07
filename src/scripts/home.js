@@ -3,6 +3,8 @@
    traces once when it comes into view, and can then be scrubbed with the pointer. */
 import './site.js';
 import './deco.js';
+import { trackView } from './track.js';
+trackView('home');
 import { S, ease, clamp, pts } from '../figures/lib.js';
 import traces from '../figures/memory-not-context/data/traces.json' with { type: 'json' };
 

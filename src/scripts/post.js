@@ -16,6 +16,7 @@ import './deco.js';
 import { seg, clamp } from '../figures/lib.js';
 import { loaders } from '../figures/index.js';
 import { heroStrip } from './hero.js';
+import { track, trackView, trackMarks } from './track.js';
 
 const html = document.documentElement;
 const root = document.querySelector('[data-podcast]');
@@ -521,8 +522,11 @@ async function start() {
   }
   function tick(ts) {
     if (!playing) return;
+    const was = pos;
     if (audio) pos = audio.currentTime;
     else { if (last == null) last = ts; pos += Math.min(0.25, (ts - last) / 1000) * speeds[speedIdx]; last = ts; }
+    // for the counter: how much has actually been played (a jump along the bar is not listening)
+    if (pos > was && pos - was < 1) { heard += pos - was; heardMarks(heard / total); }
     if (pos >= total || (audio && audio.ended)) { pos = total - 0.001; paint(); end(); return; }
     paint();
     if (npHeld) npFit();
@@ -543,7 +547,10 @@ async function start() {
       if (!desk.matches) html.classList.remove('np-closed');
     }
   }
+  let heard = 0;
+  const heardMarks = trackMarks('listen', slug);
   function play() {
+    track('listen_start', slug);
     if (pos >= total - 0.01) pos = 0;
     enter();
     playing = true; follow = true; last = null;
@@ -633,6 +640,13 @@ async function start() {
     }
   }
   if (qp.has('listen')) seek(+qp.get('listen') || 0);
+  // the counter: the page was opened; how far down it was read (only while not listening, when the page scrolls
+  // by itself); and the two links out
+  trackView(slug);
+  const readMarks = trackMarks('read', slug);
+  const readNow = () => { if (html.classList.contains('pc-on')) return; const r = art.getBoundingClientRect(); if (r.height > 0) readMarks(clamp((innerHeight - r.top) / r.height)); };
+  addEventListener('scroll', readNow, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest('a.plain')) track('plain_click', slug); else if (e.target.closest('a.repo')) track('repo_click', slug); });
   html.classList.add('post-ready');
   document.removeEventListener('click', noteEarlyTap);
   if (earlyTap && !html.classList.contains('pc-on')) play();   // opens the player; a browser may still ask for one more tap to start sound

@@ -1,0 +1,24 @@
+/* styles for the facts figure; scope every rule under .f-facts */
+.f-facts .fact{color:var(--neartext);transition:opacity .7s,color .7s}
+.f-facts .fact.ref{color:var(--brass)}
+.f-facts .arc{fill:none;stroke:currentColor;stroke-width:1;opacity:.6;pointer-events:stroke;transition:opacity .7s,stroke .7s}
+.f-facts .fact.pre .arc{visibility:hidden}
+.f-facts .dot{fill:currentColor}
+.f-facts .dot.ring{fill:var(--bg);stroke:currentColor;stroke-width:1.2}
+.f-facts .gone line{stroke:var(--pink);stroke-width:1;fill:none}
+.f-facts .gone text{fill:var(--pink)}
+
+.f-facts.has-hi .fact{opacity:.16}
+.f-facts.has-hi .fact.hi{opacity:1;color:var(--cyan)}
+.f-facts.has-hi .fact.hi .arc{opacity:1;stroke-width:1.4;filter:var(--gf)}
+.f-facts.far-on .arc{opacity:.12}
+.f-facts.far-on .arc.far{opacity:1;stroke:var(--cyan);stroke-width:1.3;filter:var(--gf)}
+
+.f-facts .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.f-facts .chip{min-height:24px;padding:4px 7px;border:1px solid var(--rule);border-radius:3px;font:400 10.5px/1 var(--mono);color:var(--neartext);white-space:nowrap;cursor:pointer;transition:border-color .3s,color .3s,opacity .6s}
+.f-facts .chip.ref{color:var(--brass)}
+.f-facts .chip.pre{opacity:.4}
+.f-facts .chip:hover,.f-facts .chip:focus-visible,.f-facts .chip.hi,.f-facts .chip[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan)}
+.f-facts .say{min-height:4.4em}
+.f-facts .leg .k-chat{color:var(--neartext)}
+.f-facts .leg .k-ref{color:var(--brass)}

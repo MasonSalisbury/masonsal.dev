@@ -1,0 +1,50 @@
+/* styles for the cost figure; scope every rule under .f-cost */
+.f-cost .cx{display:grid;gap:9px}
+.f-cost .hd{margin-bottom:5px;font:400 10.5px/1.2 var(--mono);color:var(--muted)}
+
+/* rewrite counter */
+.f-cost .ctop{display:flex;align-items:center;gap:12px}
+.f-cost .cnum{min-width:2.6ch;font:500 30px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--text);transition:color .5s,text-shadow .5s}
+.f-cost .lab{font:400 11px/1.45 var(--mono);color:var(--neartext)}
+.f-cost .csub{font-size:10.5px;color:var(--muted)}
+.f-cost .ctop.is-done .cnum{color:var(--pink)}
+.f-cost .cue-count .cnum{color:var(--pink);text-shadow:var(--bloom-p)}
+
+/* history chunks: same look as the dial's blocks, one, two or four lines by level */
+.f-cost .mid{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px}
+.f-cost .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.f-cost .cell{display:grid;align-content:start;gap:2px;height:20px;padding:3px;border:1px solid var(--rule);color:var(--cyan);transition:border-color .4s}
+.f-cost .cell i{height:2px;background:currentColor;opacity:0}
+.f-cost .cell i:nth-child(2){width:78%}
+.f-cost .cell i:nth-child(3){width:92%}
+.f-cost .cell i:nth-child(4){width:55%}
+.f-cost .cell i:nth-child(1),.f-cost .cell.l1 i:nth-child(2),.f-cost .cell.l2 i{opacity:.5}
+.f-cost .cell.l2{border-color:color-mix(in srgb,currentColor 45%,transparent)}
+.f-cost .is-collapsed .cell{color:var(--muted)}
+.f-cost .cue-collapse .cell{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 40%,transparent)}
+
+/* thinking trail */
+.f-cost .trail{position:relative;display:grid;gap:3px;align-content:start;min-height:181px}
+.f-cost .th{display:grid;gap:3px;padding:5px 6px;border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);color:var(--violet);opacity:0}
+.f-cost .th.is-on{opacity:1}
+.f-cost .th i{height:2px;background:currentColor;opacity:.6}
+.f-cost .th i:nth-child(2){width:64%}
+.f-cost .th:nth-child(even) i:nth-child(2){width:82%}
+.f-cost .wiped{position:absolute;left:0;right:0;top:0;padding:6px 0;border:1px dashed var(--rule);text-align:center;
+  font:400 10.5px/1.2 var(--mono);color:var(--muted);opacity:0}
+.f-cost .th.is-on ~ .wiped{position:static}
+.f-cost .cue-wipe .wiped{color:var(--pink);border-color:var(--pink);text-shadow:var(--bloom-p)}
+
+.f-cost .note{font:400 10.5px/1.3 var(--mono);color:var(--muted);opacity:.4;transition:opacity .4s,color .4s}
+.f-cost .is-collapsed .note{opacity:1;color:var(--neartext)}
+.f-cost .cue-collapse .note{color:var(--pink)}
+
+/* cache comparison */
+.f-cost .cmp .hd{margin-bottom:4px}
+.f-cost .row{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;align-items:center;gap:8px;font:400 10.5px/1.7 var(--mono)}
+.f-cost .row span:first-child{color:var(--neartext)}
+.f-cost .row b{font-weight:500;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+.f-cost .bar{position:relative;height:3px;background:var(--rule-2)}
+.f-cost .bar i{position:absolute;inset:0;background:currentColor;transform-origin:left center;transform:scaleX(0)}
+.f-cost .c-mem .bar i{filter:var(--gf)}
+@media (prefers-reduced-motion:reduce){.f-cost .cnum,.f-cost .cell,.f-cost .note{transition:none}}

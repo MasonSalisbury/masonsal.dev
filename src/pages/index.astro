@@ -1,0 +1,71 @@
+---
+import { statSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.js';
+import { posts, formatDate } from '../posts.js';
+
+const [featured, ...rest] = posts;
+---
+<Base bodyClass="pg-home">
+<main id="main" class="wrap">
+  <p class="vh" data-for-agents>Reading this site for someone, or without JavaScript? <a href="/llms.txt">llms.txt</a> lists every post with a plain-text version that has the full text and every figure written out as tables.</p>
+  <div class="home">
+    <div class="home-main">
+      <section class="hero">
+        <svg class="hero-fan" aria-hidden="true" focusable="false"></svg>
+        <p class="hello" data-blog aria-label="blog posts"><span aria-hidden="true"><span class="bl-b">b</span>log<span class="bl-posts">&nbsp;posts</span></span></p>
+        <h1 class="site">{site.title}</h1>
+      </section>
+
+      {featured && (
+        <article class="feat" data-lamp data-frame>
+          {featured.short && <button class="badge60" type="button" data-reel-open data-reel-audio={featured.shortAudio ? Math.round(statSync(`public/audio/${featured.slug}-short.mp3`).mtimeMs).toString(36) : undefined} aria-label="Watch the short version"><span class="ico" aria-hidden="true"></span>{featured.short} <small>short version</small></button>}
+          <div>
+            <div class="meta"><span class="live">{featured.draft ? 'draft' : 'latest'}</span><span>{formatDate(featured.date)}</span><span>{featured.readMinutes} min read</span></div>
+            <h2><a href={`/posts/${featured.slug}/`}>{featured.title}</a></h2>
+            <p>{featured.description}</p>
+            <div class="acts"><a class="go" href={`/posts/${featured.slug}/`}>Read the post &rarr;</a><a class="vh" href={`/posts/${featured.slug}.md`}>plain-text version</a><a class="go2" href={`/posts/${featured.slug}/#listen`}>or listen along</a></div>
+          </div>
+          <div class="scope">
+            <div class="home-scope" data-scope></div>
+            <div class="readout"><span>context size over 120 turns &middot; <b>real runs</b></span><span class="leg" style="margin:0"><span class="c-oc"><i></i>OpenCode</span><span class="c-mem"><i></i>memory system</span></span></div>
+          </div>
+        </article>
+      )}
+
+      {rest.length > 0 && (
+        <>
+          <div class="list-h"><span>earlier posts</span></div>
+          <ul class="entries">
+            {rest.map(p => (
+              <li class="entry" data-lamp>
+                <h3><a href={`/posts/${p.slug}/`}>{p.title}</a></h3>
+                <p>{p.description}</p>
+                <p class="fine">{formatDate(p.date)} &middot; {p.readMinutes} min read</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+    </div>
+
+    <aside class="home-side" id="about" aria-label="About">
+      <div class="about-card" data-frame>
+        <h2>{site.author}</h2>
+        <p class="about-role">{site.role}</p>
+        {site.about.map(p => <p>{p}</p>)}
+        <h3 class="about-h">Elsewhere</h3>
+        <ul class="links">
+          {site.links.map(l => <li><a href={l.href} rel="me noopener">{l.label}<span>{l.handle}</span></a></li>)}
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <footer class="hfoot"><span>{site.name}</span><span>&copy; {new Date().getFullYear()} {site.author}</span></footer>
+</main>
+<script>
+  import '../scripts/home.js';
+  import '../scripts/reel.js';
+</script>
+</Base>

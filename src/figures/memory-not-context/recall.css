@@ -1,0 +1,43 @@
+/* styles for the recall figure; scope every rule under .f-recall */
+/* --o is the progress-driven opacity (set inline), --d the cue-driven dimming */
+.f-recall .rc{display:grid;gap:7px;font:400 10.5px/1.4 var(--mono);color:var(--text)}
+.f-recall .rc-p,.f-recall .rc-cell,.f-recall .rc-note p,.f-recall [data-k="facts"],.f-recall .rc-ref{opacity:calc(var(--o,1) * var(--d,1));transition:opacity .5s}
+.f-recall .rc-note p,.f-recall [data-k="facts"]{--d:1;transition:none}
+.f-recall .rc-p{padding:0 0 0 9px;border-left:1px solid var(--rule)}
+.f-recall .rc-p p{margin:0;overflow-wrap:anywhere}
+.f-recall .rc-l{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;color:var(--muted);margin-bottom:1px}
+.f-recall .rc-l b{font-weight:500;color:var(--text)}
+.f-recall .rc-user .rc-l{justify-content:space-between}
+.f-recall .rc-user .fbtn{min-height:24px;padding:4px 9px}
+.f-recall .rc-say{font:400 12.5px/1.4 var(--sans)}
+.f-recall .rc-mono{font:400 10.5px/1.45 var(--mono)}
+.f-recall .rc-q{color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-recall .rc-search,.f-recall .rc-old,.f-recall .rc-note{border-left-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
+.f-recall .rc-no{color:var(--muted)}
+.f-recall mark{background:none;color:inherit;transition:color .5s,background-color .5s,text-shadow .5s}
+.f-recall .is-lit mark{color:var(--cyan);background:var(--wash);text-shadow:var(--bloom)}
+.f-recall .rc-src{transition:color .5s}
+.f-recall .rc-note p+p{margin-top:3px}
+.f-recall .rc-nf{color:var(--muted)}
+.f-recall .rc-nf b{font-weight:500;color:var(--pink)}
+.f-recall .rc-cells{display:grid;gap:4px}
+.f-recall .rc-cell{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;padding:5px 8px;border:1px solid var(--rule)}
+.f-recall .rc-cell b{font-weight:500}
+.f-recall .rc-tag{font:400 11px/1.4 var(--sans);color:var(--muted)}
+.f-recall .rc-fill{transition:opacity .5s,border-color .5s}
+.f-recall .rc-fill.is-lit{border-color:color-mix(in srgb,var(--cyan) 55%,transparent)}
+.f-recall .rc-fill.is-lit b,.f-recall .rc-fill.is-lit .rc-tag{color:var(--cyan)}
+.f-recall .rc-fill.is-lit b{text-shadow:var(--bloom)}
+.f-recall .rc-blank{border-style:dashed}
+.f-recall .rc-blank .rc-tag{color:var(--pink)}
+.f-recall .rc-ref{--d:.6;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding-top:6px;border-top:1px solid var(--rule-2);color:var(--muted)}
+.f-recall .rc-ref s{text-decoration-thickness:1px}
+.f-recall .rc-ref span{font:400 11px/1.4 var(--sans)}
+/* cue: quote */
+.f-recall .cue-quote .rc-user,.f-recall .cue-quote .rc-call,.f-recall .cue-quote .rc-search,.f-recall .cue-quote .rc-cell,.f-recall .cue-quote .rc-nf{--d:.4}
+.f-recall .cue-quote .rc-src{color:var(--cyan)}
+.f-recall .cue-quote mark{color:var(--cyan);background:var(--wash);text-shadow:var(--bloom)}
+/* cue: refuse */
+.f-recall .cue-refuse .rc-p,.f-recall .cue-refuse .rc-cell{--d:.4}
+.f-recall .cue-refuse .rc-ref{--d:1;color:var(--text)}
+.f-recall .cue-refuse .rc-ref s{color:var(--pink);text-shadow:var(--bloom-p)}

@@ -1,0 +1,29 @@
+---
+// A stretch of the post that one or more figures sit beside. On desktop the figure floats in the right gutter,
+// level with these paragraphs, and animates as the reader moves through them. On phones it follows the text inline.
+// Usage in a post:  <Run fig="rampband"> ...paragraphs... </Run>   (several ids: fig="a, b")
+import { figures as mnc } from '../figures/memory-not-context/meta.js';
+import { figureHtml, hasFigureText } from '../agent-text.js';
+const all = { ...mnc };
+const TAGS = { real: 'real data', illustrative: 'illustrative', idea: 'idea' };
+// at="start" puts the figure before the text on phones (default: after it).
+const { fig, at = 'end' } = Astro.props;
+const ids = String(fig).split(',').map(s => s.trim()).filter(Boolean);
+const missing = ids.filter(id => !all[id]);
+if (missing.length) throw new Error(`Unknown figure id in <Run>: ${missing.join(', ')}`);
+// Every figure needs a plain-text equivalent (text.js next to the figure): it is what agents and screen readers get.
+const untold = ids.filter(id => !hasFigureText(id));
+if (untold.length) throw new Error(`No plain-text version for figure: ${untold.join(', ')}`);
+---
+<section class={`run run-${at}`}>
+  <slot />
+  <aside class={`gut${ids.length > 1 ? ' gut-stack' : ''}`}>
+    {ids.map(id => (
+      <figure class={`fig f-${id}`} data-fig-id={id} aria-label={all[id].label}>
+        <div class="fig-hd"><span class="fig-l">{all[id].title}</span>{' '}{all[id].tag === 'real' && <span class="tag tag-real">{TAGS.real}</span>}</div>
+        <div class="fig-b"></div>
+        <div class="fig-text"><p>Figure “{all[id].title}”, written out as text (on the page this is an animation):</p><Fragment set:html={figureHtml(id)} /></div>
+      </figure>
+    ))}
+  </aside>
+</section>

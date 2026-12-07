@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+recordings/
+.venv-audio/
+.venv-enhance/
+__pycache__/
+.wrangler/

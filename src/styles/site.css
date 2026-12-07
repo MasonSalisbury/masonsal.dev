@@ -1,0 +1,189 @@
+/* Site layer on top of base.css (the Deco Afterglow draft's stylesheet, ported as is).
+   Everything here is new for the real site: markdown-shaped article blocks, the home page with its
+   about sidebar, and the shared vocabulary the post figures build on. */
+:root{
+  --disp:"Josefin Sans Variable","Josefin Sans","Instrument Sans Variable",system-ui,sans-serif;
+  --c-mem:var(--cyan); --c-oc:var(--violet); --c-cc:var(--brass); --c-early:var(--pink); --c-cx:var(--muted);
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- article blocks written as plain markdown ---------- */
+.art :where(p,h2,h3,ul,ol,table,blockquote){max-width:var(--tw)}
+@media (min-width:900px){.art :where(p,h2,h3,ul,ol,table,blockquote){max-width:min(var(--tw),calc(100% - var(--gw) - var(--gap)))}}
+.art ul,.art ol{margin:0 0 1.15em;padding-left:1.3em}
+.art li{margin:0 0 .5em}
+.art li::marker{color:var(--brass)}
+.art a{color:inherit;text-decoration-color:color-mix(in srgb,var(--cyan) 60%,transparent)}
+.art table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;border-collapse:collapse;margin:1.4em 0 1.6em;font:400 13px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.art th,.art td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--rule-2);white-space:nowrap}
+.art thead th{font-weight:500;color:var(--muted);border-bottom:1px solid var(--rule);font-size:12px}
+.art th:first-child,.art td:first-child{text-align:left;font:500 13px/1.3 var(--sans)}
+.art td strong{color:var(--cyan);font-weight:500}
+.fig .gut-note{display:none}
+.phead h1{font-size:clamp(38px,5.8vw,72px)}
+.sub{margin:-6px 0 0;font:400 italic clamp(21px,2.3vw,27px)/1.34 var(--serif);color:var(--neartext);text-wrap:balance}
+.quick .q60{min-width:38px}
+.tag-real{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
+.tag-illustrative{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent)}
+.tag-idea{color:var(--pink);border-style:dashed;border-color:var(--pink)}
+.fig-l{min-width:0}
+
+/* ---------- shared figure vocabulary (new figures) ---------- */
+.c-mem{color:var(--c-mem)} .c-oc{color:var(--c-oc)} .c-cc{color:var(--c-cc)} .c-early{color:var(--c-early)} .c-cx{color:var(--c-cx)}
+.fig .ln{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.fig .ln.glow{filter:var(--gf)}
+.fig text{font-family:var(--mono)}
+.fig .tx-s{fill:var(--muted);font:400 9.5px var(--mono)}
+.fig .tx-c{fill:currentColor;font:500 11px var(--mono)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px;font:400 11px/1 var(--mono);color:var(--muted)}
+.fbtn{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:6px 10px;border:1px solid var(--rule);border-radius:3px;font:400 11px/1 var(--mono);color:var(--text);white-space:nowrap;transition:border-color .3s,color .3s}
+.fbtn:hover{border-color:var(--cyan)}
+.fbtn[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan)}
+.fbtn:disabled{opacity:.4;cursor:default}
+.fnote{margin-top:6px;font:400 10.5px/1.45 var(--mono);color:var(--muted)}
+.fnote b{font-weight:500;color:var(--text)}
+@media (max-width:899px){.fig .tx{font-size:11px}.fig .tx-s{font-size:10.5px}}
+
+/* ---------- home: posts column with an about sidebar ---------- */
+.home{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 56px;padding-top:26px}
+@media (min-width:900px){.home{grid-template-columns:minmax(0,1fr) 300px;align-items:start;padding-top:44px}}
+.home-main{min-width:0}
+.pg-home .hero{padding:18px 0 6px;max-width:none}
+.pg-home h1.site{font-size:clamp(38px,5.2vw,64px)}
+.about-card{position:relative;padding:22px 20px 20px;background:color-mix(in oklab,var(--surface) 55%,transparent);border-radius:2px;font-size:16px;line-height:1.6}
+@media (min-width:900px){.about-card{position:sticky;top:28px}}
+@media (max-width:899px){.home-side{order:-1}}
+.about-card h2{margin:0 0 2px;font:400 24px/1.15 var(--disp);letter-spacing:.01em}
+.about-role{margin:0 0 14px;font:400 12px/1.5 var(--mono);color:var(--muted)}
+.about-card p{margin:0 0 12px;color:var(--neartext)}
+.about-h{margin:18px 0 8px;font:400 11.5px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:2px;font:400 13px/1.3 var(--mono)}
+.links a{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--rule-2);text-decoration:none;color:var(--neartext)}
+.links a:hover{color:var(--cyan)}
+.links a span{color:var(--muted)}
+.feat{margin-top:26px}
+.feat .scope svg{width:100%;height:auto}
+.entry .state{justify-self:start;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:2px;padding:4px 8px}
+.entries{margin-top:4px}
+@media (min-width:900px){.entries{grid-template-columns:minmax(0,1fr);gap:0}.entry{padding:20px 0}}
+.entry{border-top:1px solid var(--rule)!important}
+
+@media (max-width:899px){.run-start{display:flex;flex-direction:column}.run-start .gut{order:-1;margin-top:0}}
+
+/* ---------- short version: additions for the new shots ---------- */
+.reel{--c-mem:var(--cyan);--c-oc:var(--violet);--c-cc:var(--brass);--c-early:var(--pink)}
+.reel .c-mem{color:var(--c-mem)} .reel .c-oc{color:var(--c-oc)} .reel .c-cc{color:var(--c-cc)} .reel .c-early{color:var(--c-early)}
+.r-ln{stroke-width:1.8}
+.r-blk-a{fill:color-mix(in srgb,var(--violet) 62%,transparent)}
+.r-blk-b{fill:color-mix(in srgb,var(--pink) 62%,transparent)}
+.r-win{fill:none;stroke:var(--rule);stroke-width:1}
+.r-fill{fill:color-mix(in srgb,var(--violet) 45%,transparent)}
+.r-mem{fill:color-mix(in srgb,var(--cyan) 30%,transparent);stroke:var(--cyan);stroke-width:1}
+.r-tail{fill:color-mix(in srgb,var(--violet) 45%,transparent)}
+.r-note-b{fill:var(--cyan);filter:var(--gf)}
+.r-in{fill:var(--text);font-size:9.5px}
+.r-link{stroke:var(--cyan);stroke-width:1.4;opacity:.6}
+.r-dot{fill:currentColor;filter:drop-shadow(0 0 5px currentColor)}
+.r-dot2{fill:var(--bg);stroke:var(--muted);stroke-width:1.4}
+.rl-brand{white-space:nowrap}
+
+/* ---------- review aid: ?still switches motion off so a screenshot shows the settled state ---------- */
+html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important}
+html.still .frm path:not(.spark),html.still .orn path,html.still .hero-fan path,html.still .rl-frm path{stroke-dashoffset:0!important}
+html.still .fig:not(.on){opacity:1!important;filter:none!important}
+.entry{border-radius:0!important}
+.hero-fan{width:min(520px,62%);right:0;top:-8px}
+@media (min-width:900px){.home{grid-template-columns:minmax(0,1fr) 320px}}
+.about-role{font-size:11.5px;letter-spacing:0}
+
+/* markdown block rules must not reach into figures */
+.art .fig :is(p,h2,h3,ul,ol,table,blockquote){max-width:none}
+.art .fig table{display:table;margin:0;width:100%}
+.art .fig h3::before{content:none}
+
+.art thead th{white-space:normal;vertical-align:bottom}
+.art :not(.fig) > table th,.art :not(.fig) > table td{padding:9px 8px}
+
+/* ---------- progress rail: close to the text, with section names on hover ---------- */
+@media (min-width:900px){
+  .pg-post .rail,.rail-nav{left:calc(max((100vw - 1240px) / 2,0px) + clamp(40px,5vw,84px) - 38px)}
+}
+.rail-nav{display:none}
+@media (min-width:900px){
+  .rail-nav{display:block;position:fixed;top:0;height:100vh;width:22px;z-index:6}
+  .rail-nav button{position:absolute;left:0;width:22px;height:20px;margin-top:-10px}
+  .rail-nav span{position:absolute;left:26px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 9px;border-radius:3px;
+    font:400 11.5px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    background:var(--surface);border:1px solid var(--rule);opacity:0;pointer-events:none;transition:opacity .25s,color .25s}
+  .rail-nav:hover span,.rail-nav:focus-within span{opacity:1}
+  .rail-nav button.cur span{color:var(--neartext)}
+  .rail-nav button:hover span,.rail-nav button:focus-visible span{color:var(--cyan);text-shadow:var(--bloom)}
+}
+
+/* ---------- top of the post: a strip of history that follows attention ---------- */
+.phero{margin:22px 0 0;max-width:var(--tw)}
+.phero svg{width:100%;height:auto}
+.phero .hb{fill:var(--violet);opacity:.5}
+.phero .hb.near{fill:var(--cyan);opacity:.95;filter:var(--gf)}
+.phero .hb.now{fill:var(--text);opacity:.7}
+.phero .hax{stroke:var(--rule);stroke-width:1}
+.phero text{fill:var(--muted);font:400 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.phero .hfocus{stroke:var(--brass);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+@media (min-width:900px){
+  .phead{position:relative;max-width:none}
+  .phead > :not(.phero){max-width:var(--tw)}
+  .phero{position:absolute;left:calc(var(--tw) + var(--gap));top:64px;width:var(--gw);max-width:none;margin:0}
+}
+
+/* ---------- quiet subheadings inside a section ---------- */
+.art h3{margin:2.4em 0 .9em;font:400 12.5px/1.3 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- listen row: recommended tag and tooltips ---------- */
+.listen,.quick{position:relative}
+.rec{position:absolute;left:10px;top:-9px;padding:2px 6px;background:var(--bg);border:1px solid var(--brass);border-radius:2px;font:500 9.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
+[data-tip]::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 8px);z-index:8;width:max-content;max-width:260px;padding:7px 10px;border:1px solid var(--rule);border-radius:3px;
+  background:var(--surface);font:400 12px/1.4 var(--sans);color:var(--neartext);text-align:left;opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .2s,transform .2s}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:none}
+@media (hover:none){[data-tip]::after{display:none}}
+/* ---------- home: the shifting "blog posts" line ---------- */
+.hello[data-blog]{font-size:13px;min-height:1.4em;white-space:nowrap}
+.bl-b{transition:color .4s}
+.bl-b.alt{color:var(--cyan)}
+.bl-posts{transition:opacity .35s}
+.bl-posts.gone{opacity:0}
+@media (max-width:520px){.hello[data-blog]{white-space:normal}}
+/* ---------- wide screens: section names always sit to the left of the rail, as plain text ----------
+   The post's left margin widens to make room; below 1150px the names stay hover-only, to the right. */
+@media (min-width:1150px){
+  .pg-post{--pl:190px;--tw:min(37rem,calc(100vw - var(--gw) - var(--gap) - var(--pl) - 32px))}
+  .pg-post .wrap{padding-left:var(--pl)}
+  .pg-post .rail,.rail-nav{left:calc(max((100vw - 1240px) / 2,0px) + var(--pl) - 38px)}
+  .pg-post .dock{left:calc(max((100vw - 1240px) / 2,0px) + var(--pl))}
+  .rail-nav span{left:auto;right:calc(100% + 4px);width:138px;white-space:normal;text-align:right;padding:0;border:0;border-radius:0;background:none;
+    font-size:10.5px;line-height:1.35;color:var(--muted);opacity:.55;pointer-events:auto}
+  .rail-nav button.cur span{opacity:1;color:var(--neartext)}
+  .rail-nav button:hover span,.rail-nav button:focus-visible span{opacity:1;color:var(--cyan);text-shadow:var(--bloom)}
+}
+.repo{font:500 14px/1 var(--mono);color:var(--cyan);text-decoration:none;padding:6px 2px}
+.repo:hover{text-decoration:underline}
+
+/* short version: the subtitle area keeps one height (room for three lines), so the picture above never moves */
+.rl-sub{min-height:0;height:calc(clamp(19px,7.4cqw,30px) * 3.66 + 10px);align-items:center;overflow:hidden}
+
+/* short version subtitles: the first line always sits at the same height (top-aligned, not centred), words fade
+   in without the pop, and the type is a little smaller so a chunk is one or two lines */
+.rl-sub{align-items:flex-start;padding-top:8px;height:calc(clamp(17px,6.2cqw,26px) * 3.7 + 12px)}
+.rl-line{font-size:clamp(17px,6.2cqw,26px);line-height:1.22;text-wrap:wrap}
+.rw,.rw.in,.rw.now{transform:none}
+.rw{transition:opacity .18s,color 1.6s,text-shadow 1.6s}
+.rw.now{transition:opacity .18s,color 0s,text-shadow 0s}
+
+/* short version end card: sits in the lower half of the frame, clear of the fan above and the frame's bottom edge */
+.rl-end{top:50%;bottom:auto;left:12%;right:12%;gap:8px}
+.rl-end-h{margin:0 0 8px}
+.rl-btn{padding:10px 14px}
+.rl-ghost{padding:7px 9px}
+/* Text that is on the page for agents, screen readers and readers without JavaScript, but not drawn. */
+.vh,.fig .fig-text{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.pfoot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pfoot .plain{color:var(--muted);font-size:.86em}

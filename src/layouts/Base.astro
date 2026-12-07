@@ -1,0 +1,51 @@
+---
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/instrument-sans/wght-italic.css';
+import '@fontsource-variable/josefin-sans';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/base.css';
+import '../styles/site.css';
+import { site } from '../site.js';
+
+interface Props { title?: string; description?: string; bodyClass?: string; skipTo?: string; noindex?: boolean }
+const { title, description = site.description, bodyClass = '', skipTo = 'main', noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+{noindex && <meta name="robots" content="noindex">}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href}>
+<link rel="alternate" type="application/rss+xml" href="/rss.xml" title={site.name}>
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text index of this site">
+<slot name="head" />
+<script is:inline>
+  document.documentElement.classList.add('js');
+  try { var t = localStorage.getItem('mason-log-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  // review links: ?theme=dark|light shows a theme without saving it; ?still switches transitions off (for screenshots)
+  var q = new URLSearchParams(location.search), qt = q.get('theme');
+  if (qt === 'light' || qt === 'dark') document.documentElement.dataset.theme = qt;
+  if (q.has('still')) document.documentElement.classList.add('still');
+</script>
+</head>
+<body class={bodyClass}>
+<a class="skip" href={`#${skipTo}`}>Skip to content</a>
+<canvas class="rail" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap top-in">
+  <a class="mark" href="/">mason<i>/</i>log</a>
+  <nav aria-label="Site"><a href="/">posts</a><a href="/#about">about</a>
+    <button class="theme-t" type="button" data-theme-toggle aria-label="Switch light or dark theme"><span class="tt-dot" aria-hidden="true"></span><span data-theme-name>theme</span></button></nav>
+</div></header>
+<slot />
+<script>
+  import '../scripts/site.js';
+  import '../scripts/deco.js';
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Figure registry for the post. The page engine looks builders up by id. */
+import './hotel.css';
+import hotel from './hotel.js';
+import './dial.css';
+import dial from './dial.js';
+import './cost.css';
+import cost from './cost.js';
+import './sixfor.css';
+import sixfor from './sixfor.js';
+import './walk.css';
+import walk from './walk.js';
+import './rampband.css';
+import rampband from './rampband.js';
+import './recall.css';
+import recall from './recall.js';
+import './facts.css';
+import facts from './facts.js';
+import './scores.css';
+import scores from './scores.js';
+import './cameback.css';
+import cameback from './cameback.js';
+import './quarter.css';
+import quarter from './quarter.js';
+export { figures as meta } from './meta.js';
+export const builders = { hotel, dial, cost, sixfor, walk, rampband, recall, facts, scores, cameback, quarter };

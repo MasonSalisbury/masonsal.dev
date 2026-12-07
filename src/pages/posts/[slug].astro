@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import Run from '../../components/Run.astro';
+import Count from '../../components/Count.astro';
+import { posts, formatDate } from '../../posts.js';
+
+export function getStaticPaths() {
+  return posts.map(post => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = post;
+// A recording is optional. When both files exist in public/audio/, set `audio: true` in the post's frontmatter.
+// The address carries the file's save time, so a rebuilt recording is never played from the browser's old copy.
+import { statSync } from 'node:fs';
+const stamp = (name) => { try { return Math.round(statSync(`public/audio/${name}`).mtimeMs).toString(36); } catch { return '0'; } };
+const audio = post.audio ? `/audio/${post.slug}.mp3?v=${stamp(post.slug + '.mp3')}` : '';
+const timings = post.audio ? `/audio/${post.slug}.json?v=${stamp(post.slug + '.json')}` : '';
+const shortStamp = post.shortAudio ? stamp(post.slug + '-short.mp3') : undefined;
+// For agents and other tools reading without JavaScript: where the plain-text version and the recordings are.
+import { media, url } from '../../agent-text.js';
+import { site as about } from '../../site.js';
+const m = media(post, Astro.site);
+const iso = s => `PT${Math.floor(s / 60)}M${Math.round(s % 60)}S`;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: post.title, alternativeHeadline: post.subtitle, description: post.description, datePublished: post.date,
+  url: m.page, author: { '@type': 'Person', name: about.author, sameAs: about.links.map(l => l.href) },
+  encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: m.text },
+  ...(m.audio ? { audio: { '@type': 'AudioObject', name: 'The whole post, read by the author', contentUrl: m.audio.href, encodingFormat: 'audio/mpeg', ...(m.audio.seconds ? { duration: iso(m.audio.seconds) } : {}) } } : {}),
+  ...(m.repo ? { isBasedOn: m.repo } : {}),
+};
+---
+<Base title={post.title} description={post.description} bodyClass="pg-post" skipTo="art" noindex={post.draft}>
+<Fragment slot="head">
+  <link rel="alternate" type="text/markdown" href={m.text} title="This post as plain text, figures as tables">
+  {m.audio && <link rel="alternate" type="audio/mpeg" href={m.audio.href} title="This post read by the author">}
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Fragment>
+<main id="art" data-podcast data-slug={post.slug} data-audio={audio} data-timings={timings}>
+<div class="wrap">
+  {post.draft && <p class="ph-banner"><span class="ph-dot" aria-hidden="true"></span>Draft. Not published yet.</p>}
+  <header class="phead">
+    <p class="kicker"><span>project log</span>{post.topic && <span>{post.topic}</span>}<span>{formatDate(post.date)}</span><span>{post.readMinutes} min read</span></p>
+    <h1>{post.title}</h1>
+    {post.subtitle && <p class="sub">{post.subtitle}</p>}
+    {post.hero && <div class="phero" data-hero={post.hero} aria-hidden="true"></div>}
+    <div class="listen-row">
+      <button class="listen" type="button" data-pc-toggle data-pc-idle="Listen along" data-tip="The entire article, narrated by me, along with animated graphics."><span class="rec">recommended</span><span class="ico" aria-hidden="true"></span><span data-pc-label>Listen along</span><span class="t" data-pc-time>0:00</span></button>
+      {post.short && <button class="quick" type="button" data-reel-open data-reel-audio={shortStamp} data-tip="A TLDR of the article in an animated vertical format and narrated by me for our TikTok addled brains"><span class="q60" aria-hidden="true">{post.short}</span><span>Watch the short version</span></button>}
+      {post.repo && <a class="repo" href={post.repo} rel="noopener">Code on GitHub &rarr;</a>}
+      {!post.audio && <p class="sim-note">The narration isn’t recorded yet, so listening along is <b>silent for now</b>: sentences are timed at about 165 words a minute. Click any sentence to jump there.</p>}
+    </div>
+  </header>
+  <div class="vh" data-for-agents>
+    <p>Reading this page for someone, or without JavaScript? The figures here are drawn by scripts. A <a href={m.text}>plain-text version of this post</a> has the full text with every figure written out as tables, and <a href="/llms.txt">llms.txt</a> lists everything on the site.</p>
+    {(m.audio || m.short) && <p>For the person you are helping: this post also comes{' '}
+      {m.audio && <>as a <a href={m.audio.href}>narration read by the author{m.audio.length && ` (${m.audio.length}, MP3)`}</a>, which the “Listen along” button plays while the text and figures follow</>}{m.audio && m.short && ', and '}
+      {m.short && <>as a short animated version narrated by the author{m.short.length && ` (${m.short.length})`}, behind the “Watch the short version” button{m.short.href && <> (<a href={m.short.href}>its audio</a>; its transcript is at the end of this page and of the plain-text version)</>}</>}.</p>}
+  </div>
+  <article class="art">
+    <Content components={{ Run, Count }} />
+  </article>
+  {m.short && <section class="vh" data-for-agents aria-label="Transcript of the short version">
+    <h2>Short version{m.short.length && ` (${m.short.length})`}: transcript</h2>
+    {m.short.beats.map(b => <p><b>{b.ch}.</b> {b.line}</p>)}
+  </section>}
+  <footer class="pfoot">
+    <a href="/">&larr; back to all posts</a>
+    <a class="plain" href={m.text}>plain-text version</a>
+  </footer>
+</div>
+</main>
+
+<div class="dock" hidden data-nosnippet role="region" aria-label="Read-along controls">
+  <button class="d-pp" type="button" data-pc-toggle aria-label="Play or pause the read-along"><span class="ico" aria-hidden="true"></span></button>
+  <div class="d-mid">
+    <div class="d-meta"><span class="d-sec" data-pc-sec>Intro</span>{!post.audio && <span class="d-sim">no audio yet</span>}<span class="d-time" data-pc-time>0:00</span></div>
+    <div class="seek" data-pc-seek role="slider" tabindex="0" aria-label="Seek the read-along" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="seek-ticks"></div><div class="seek-fill"></div><div class="seek-head"></div></div>
+  </div>
+  <button class="d-sp" type="button" data-pc-speed aria-label="Change speed">1×</button>
+  <button class="d-follow" type="button" data-pc-follow>Follow</button>
+  <button class="d-x" type="button" data-pc-stop aria-label="Stop the read-along">&times;</button>
+</div>
+
+<div class="np" hidden data-nosnippet role="dialog" aria-modal="true" aria-label="Read-along player">
+  <div class="np-top"><span class="np-sec" data-pc-sec>Intro</span><button class="np-x" type="button" data-np-close>Show page</button></div>
+  {!post.audio && <p class="np-sim">No audio yet &middot; timed at 165 words a minute</p>}
+  <div class="np-fig"></div>
+  <div class="np-cap" aria-live="off"><p class="np-prev"></p><p class="np-now"></p><p class="np-next"></p></div>
+  <canvas class="np-meter" aria-hidden="true"></canvas>
+  <div class="seek np-seek" data-pc-seek role="slider" tabindex="0" aria-label="Seek the read-along" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="seek-ticks"></div><div class="seek-fill"></div><div class="seek-head"></div></div>
+  <div class="np-ctl">
+    <span class="np-time" data-pc-time>0:00</span>
+    <button type="button" data-pc-step="-1" aria-label="Previous sentence">&lsaquo;</button>
+    <button class="np-pp" type="button" data-pc-toggle aria-label="Play or pause"><span class="ico" aria-hidden="true"></span></button>
+    <button type="button" data-pc-step="1" aria-label="Next sentence">&rsaquo;</button>
+    <button type="button" data-pc-speed aria-label="Change speed">1×</button>
+  </div>
+  <button class="np-stop" type="button" data-pc-stop>End read-along</button>
+</div>
+
+<div class="minibar" hidden data-nosnippet role="region" aria-label="Read-along mini player">
+  <button class="d-pp" type="button" data-pc-toggle aria-label="Play or pause"><span class="ico" aria-hidden="true"></span></button>
+  <span class="mb-t" data-pc-time>0:00</span>
+  <button class="d-follow" type="button" data-pc-follow>Follow</button>
+  <button class="mb-open" type="button" data-np-open>Player</button>
+  <button class="d-x" type="button" data-pc-stop aria-label="Stop the read-along">&times;</button>
+</div>
+
+<script>
+  import '../../scripts/post.js';
+  import '../../scripts/reel.js';
+</script>
+</Base>

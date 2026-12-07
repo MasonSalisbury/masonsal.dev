@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording studio</title>
+<style>
+  /* Layout: a narrow list of segments on the left, the teleprompter in the middle, controls pinned under it. */
+  :root { --bg:#100E2B; --surface:#18153A; --surface-2:#211D4A; --text:#E3E0F4; --muted:#938FB8; --dim:#6f6b96;
+    --cyan:#7FEBDC; --pink:#FF94C9; --violet:#A99CFF; --brass:#E6C47C; --rule:rgba(227,224,244,.12);
+    --sans:"Instrument Sans",system-ui,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; display:grid; grid-template-rows:auto minmax(0,1fr); background:var(--bg); color:var(--text); font:16px/1.5 var(--sans); }
+  button, select { font:inherit; color:inherit; }
+  button { cursor:pointer; background:none; border:1px solid var(--rule); border-radius:4px; padding:8px 12px; }
+  button:hover:not(:disabled) { border-color:var(--cyan); }
+  button:disabled { opacity:.4; cursor:default; }
+  select { background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:7px 8px; max-width:100%; }
+  :focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  kbd { font:500 11px var(--mono); padding:2px 5px; border:1px solid var(--rule); border-radius:3px; color:var(--muted); }
+  .mono { font:400 12px/1.4 var(--mono); color:var(--muted); }
+
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:12px 18px; border-bottom:1px solid var(--rule); }
+  header h1 { margin:0 8px 0 0; font:500 15px var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+  .meter { position:relative; width:150px; height:8px; background:var(--surface-2); border-radius:4px; overflow:hidden; }
+  .meter i { position:absolute; inset:0 auto 0 0; width:0; background:var(--cyan); }
+  .meter.hot i { background:var(--pink); }
+  .grow { flex:1; }
+  .build { border-color:var(--brass); color:var(--brass); }
+
+  main { display:grid; grid-template-columns:minmax(200px,280px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); min-height:0; }
+  @media (max-width:760px) { main { grid-template-columns:minmax(0,1fr); } nav { display:none; } }
+  nav { overflow-y:auto; border-right:1px solid var(--rule); padding:8px; }
+  nav button { display:grid; grid-template-columns:14px minmax(0,1fr); gap:8px; align-items:baseline; width:100%; text-align:left; border:0; border-radius:4px; padding:6px 8px; font-size:13px; color:var(--muted); }
+  nav button span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  nav button.cur { background:var(--surface); color:var(--text); }
+  nav button::before { content:""; width:8px; height:8px; border-radius:50%; border:1px solid var(--dim); align-self:center; }
+  nav button.done::before { background:var(--cyan); border-color:var(--cyan); }
+  nav button.stale::before { background:var(--pink); border-color:var(--pink); }
+  nav button.head span { text-transform:uppercase; letter-spacing:.08em; font-size:11.5px; }
+
+  .stage { display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0; }
+  /* the whole script, scrollable; the current segment is lit and kept in the middle until you scroll away */
+  .prompter { overflow-y:auto; padding:0 clamp(18px,5vw,64px); scroll-behavior:smooth; }
+  .prompter::before, .prompter::after { content:""; display:block; height:34vh; }   /* room to bring the first and last segment to the middle */
+  @media (prefers-reduced-motion:reduce) { .prompter { scroll-behavior:auto; } }
+  .seg { margin:0 0 26px; max-width:42em; font-size:clamp(20px,2.3vw,29px); line-height:1.45; color:var(--dim); text-wrap:pretty; cursor:pointer; transition:color .25s; }
+  .seg:hover { color:var(--muted); }
+  .seg.head { font-size:clamp(24px,2.9vw,38px); margin-top:44px; }
+  .seg.cur { color:var(--text); cursor:default; }
+  .seg.cur::before { content:attr(data-kind); display:block; margin-bottom:6px; font:500 11px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--brass); }
+  body.rec .seg { cursor:default; }
+  body.rec .seg.cur { color:#fff; }
+  .status { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-height:24px; padding:10px 18px 0; }
+  .stage > div:last-child { position:relative; z-index:1; background:var(--bg); border-top:1px solid var(--rule); }
+  .prompter { min-height:0; }
+  #recenter { padding:3px 8px; font:400 12px var(--mono); color:var(--cyan); border-color:var(--cyan); }
+  .dot { width:11px; height:11px; border-radius:50%; background:var(--dim); }
+  body.rec .dot { background:var(--pink); box-shadow:0 0 10px var(--pink); animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.45; } }
+  @media (prefers-reduced-motion:reduce) { body.rec .dot { animation:none; } }
+  .takes { display:flex; flex-wrap:wrap; gap:6px; }
+  .takes button { padding:3px 8px; font:400 12px var(--mono); color:var(--muted); }
+  .takes button.on { border-color:var(--cyan); color:var(--cyan); }
+
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:12px 18px; border-top:1px solid var(--rule); background:var(--surface); }
+  .bar .rec-b { min-width:150px; background:var(--text); color:var(--bg); border-color:var(--text); font-weight:600; }
+  body.rec .bar .rec-b { background:var(--pink); border-color:var(--pink); }
+  .hint { margin-left:auto; display:flex; flex-wrap:wrap; gap:6px 14px; }
+  pre { margin:0; padding:12px 18px; max-height:32vh; overflow:auto; border-top:1px solid var(--rule); font:400 12px/1.5 var(--mono); color:var(--muted); white-space:pre-wrap; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Recording studio</h1>
+  <label class="mono">script <select id="script"></select></label>
+  <label class="mono">mode <select id="mode" title="Continuous: one recording, you mark where each paragraph ends as you read. Per paragraph: a separate take for each one."><option value="cont">continuous</option><option value="seg">one take per paragraph</option></select></label>
+  <label class="mono">mic <select id="mic"></select></label>
+  <div class="meter" id="meter" title="Input level. Aim for the bar to sit around two thirds when you speak."><i></i></div>
+  <span class="mono" id="count"></span>
+  <span class="grow"></span>
+  <button class="build" id="build" type="button" title="Stitch the chosen takes together, time every word, and write the files the site plays">Build audio for the site</button>
+</header>
+<main>
+  <nav id="list" aria-label="Segments"></nav>
+  <section class="stage">
+    <div class="prompter" id="prompter" tabindex="0" aria-label="Script"><p class="seg cur">Pick a script to begin.</p></div>
+    <div>
+      <div class="status"><span class="dot" aria-hidden="true"></span><span class="mono" id="state">idle</span><span class="takes" id="takes"></span><button id="recenter" type="button" hidden>Back to current</button></div>
+      <div class="bar">
+        <button class="rec-b" id="rec" type="button">Record</button>
+        <button id="flub" type="button" title="Throw this take away and start the same segment again">Flub, again</button>
+        <button id="play" type="button">Play take</button>
+        <button id="back" type="button" aria-label="Previous segment">&larr;</button>
+        <button id="fwd" type="button" aria-label="Next segment">&rarr;</button>
+        <button id="todo" type="button" title="Jump to the next segment that still needs a take">Next unrecorded</button>
+        <span class="hint mono" id="hint"></span>
+      </div>
+      <pre id="log" hidden></pre>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const api = (p, opt) => fetch(p, opt).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; });
+  const KIND = { title: 'title', subtitle: 'subtitle', heading: 'section heading', para: 'paragraph', beat: 'beat' };
+  let script = null, cur = 0, stream = null, recorder = null, chunks = [], recStart = 0, recording = false, player = null, timer = 0;
+
+  /* ---------- script ---------- */
+  async function loadScripts() {
+    const list = await api('/api/scripts');
+    $('script').replaceChildren(...list.map(s => new Option(s.label, s.id)));
+    const want = new URLSearchParams(location.search).get('script') || localStorage.getItem('studio-script');
+    if (want && list.some(s => s.id === want)) $('script').value = want;
+    await openScript();
+  }
+  async function openScript() {
+    if (recording) stopRec(false);
+    script = await api('/api/script?id=' + $('script').value);
+    try { localStorage.setItem('studio-script', script.id); } catch (e) {}
+    cur = Math.max(0, script.segments.findIndex(g => !g.chosen || g.stale)); if (cur < 0) cur = 0;
+    renderList(); show();
+  }
+  async function refresh() { const keep = cur; script = await api('/api/script?id=' + script.id); cur = keep; renderList(); show(); }
+  const needs = g => !g.chosen || g.stale;
+
+  function renderList() {
+    $('list').replaceChildren(...script.segments.map((g, i) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = (i === cur ? 'cur ' : '') + (g.stale ? 'stale ' : g.chosen ? 'done ' : '') + (g.kind !== 'para' && g.kind !== 'beat' ? 'head' : '');
+      const s = document.createElement('span'); s.textContent = (g.label ? g.label + ': ' : '') + g.text; b.append(s);
+      b.title = g.stale ? 'The text changed since this was recorded' : '';
+      b.onclick = () => go(i);
+      return b;
+    }));
+    const done = script.segments.filter(g => !needs(g)).length;
+    $('count').textContent = `${done} of ${script.segments.length} recorded`;
+    const c = $('list').querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest' });
+  }
+  function show() {
+    const g = script.segments[cur], S = script.segments;
+    const box = $('prompter');
+    if (box.children.length !== S.length || box.dataset.id !== script.id) {       // (re)build the scrolling script
+      box.dataset.id = script.id;
+      box.replaceChildren(...S.map((x, i) => { const p = document.createElement('p'); p.onclick = () => { if (i !== cur) go(i); }; return p; }));
+    }
+    [...box.children].forEach((p, i) => {
+      if (p.textContent !== S[i].text) p.textContent = S[i].text;
+      p.className = 'seg' + (S[i].kind !== 'para' && S[i].kind !== 'beat' ? ' head' : '') + (i === cur ? ' cur' : '');
+    });
+    box.children[cur].dataset.kind = `${cur + 1} / ${S.length} · ${g.label || KIND[g.kind]}` + (g.stale ? ' · text changed, record again' : '');
+    center();
+    $('takes').replaceChildren(...g.takes.map((t, n) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = `take ${n + 1} · ${t.seconds.toFixed(1)}s` + (t.from != null ? ' · session' : '');
+      b.className = t.id === g.chosen ? 'on' : ''; b.title = 'Use this take';
+      b.onclick = async () => { await api(`/api/choose?id=${script.id}&seg=${cur}&take=${encodeURIComponent(t.id)}`, { method: 'POST' }); await refresh(); playTake(t); };
+      return b;
+    }));
+    $('play').disabled = !g.chosen; $('back').disabled = cur === 0; $('fwd').disabled = cur === S.length - 1;
+    setState();
+  }
+  // keep the current segment in the middle; scrolling away by hand shows a way back
+  let centering = 0;
+  function center() {
+    const box = $('prompter'), p = box.children[cur]; if (!p) return;
+    centering = performance.now(); $('recenter').hidden = true;
+    // in the middle when it fits; a paragraph taller than the window starts at the top, and you scroll as you read
+    const room = box.clientHeight - p.offsetHeight;
+    box.scrollTo({ top: p.offsetTop - box.offsetTop - (room > 48 ? room / 2 : 20) });
+  }
+  $('prompter').addEventListener('scroll', () => {
+    if (performance.now() - centering < 900) return;                 // our own smooth scroll, not the reader's
+    const box = $('prompter'), p = box.children[cur]; if (!p) return;
+    const r = p.getBoundingClientRect(), b = box.getBoundingClientRect();
+    $('recenter').hidden = r.bottom > b.top + 40 && r.top < b.bottom - 40;
+  });
+  $('recenter').onclick = center;
+  function go(i) { if (recording) return; cur = Math.max(0, Math.min(script.segments.length - 1, i)); stopPlay(); renderList(); show(); }
+  function setState(msg) {
+    document.body.classList.toggle('rec', recording);
+    $('rec').textContent = recording ? 'Stop' : script && script.segments[cur].chosen ? 'Record again' : 'Record';
+    $('flub').disabled = !recording;
+    const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    $('state').textContent = msg || (recording
+      ? (sess ? `recording ${clock(sessNow())} · this paragraph ${(sessNow() - sess.segStart).toFixed(1)}s · ${sess.spans.length} done` : 'recording ' + ((performance.now() - recStart) / 1000).toFixed(1) + 's')
+      : script && script.segments[cur].chosen ? 'has a take' : 'no take yet');
+  }
+  const KEYS = {
+    cont: [['Space', 'start / stop and save'], ['Enter', 'paragraph done, on to the next'], ['F', 'flub: read this paragraph again'], ['Esc', 'stop, drop the current paragraph']],
+    seg: [['Space', 'record / stop'], ['Enter', 'keep and go on to the next'], ['F', 'flub']],
+  };
+  function hints() {
+    const rows = [...KEYS[$('mode').value], ['P', 'play'], ['← →', 'move'], ['↑ ↓', 'scroll the script'], ['C', 'back to current'], ['N', 'next unrecorded']];
+    $('hint').replaceChildren(...rows.map(([k, t]) => { const s = document.createElement('span'); const kb = document.createElement('kbd'); kb.textContent = k; s.append(kb, ' ' + t); return s; }));
+    try { localStorage.setItem('studio-mode', $('mode').value); } catch (e) {}
+  }
+
+  /* ---------- microphone ---------- */
+  async function openMic() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    const id = $('mic').value;
+    // processing off: these are voice-overs, and the browser's cleanup makes speech sound thin
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const active = stream.getAudioTracks()[0].getSettings().deviceId;
+    $('mic').replaceChildren(...devs.map(d => new Option(d.label || 'microphone', d.deviceId, false, d.deviceId === active)));
+    const ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 1024;
+    ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize), bar = $('meter').firstElementChild;
+    const mine = stream;
+    (function level() {
+      if (stream !== mine) { ac.close(); return; }
+      an.getFloatTimeDomainData(buf);
+      let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v));
+      if (peak > 0) liveFrames++; else liveFrames = 0;       // a mic that has just been opened sends dead silence at first
+      bar.style.width = Math.min(100, peak * 110) + '%'; $('meter').classList.toggle('hot', peak > 0.95);
+      requestAnimationFrame(level);
+    })();
+  }
+
+  /* ---------- recording ---------- */
+  const MIME = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+  /* Continuous mode: one recording for as long as you keep reading. Enter marks the end of a paragraph, F marks a
+     flub (the paragraph starts again from that moment), and the marks travel with the recording as spans. The
+     build keeps the audio between paragraphs exactly as it was spoken and cuts the flubbed stretches out. */
+  let sess = null, liveFrames = 0;
+  const sessNow = () => (performance.now() - sess.t0) / 1000;
+  function startSession() {
+    const mine = [], id = script.id;
+    const r = new MediaRecorder(stream, MIME ? { mimeType: MIME, audioBitsPerSecond: 192000 } : undefined);
+    const s = sess = { recorder: r, t0: performance.now(), segStart: 0, spans: [] };
+    r.ondataavailable = e => { if (e.data.size) mine.push(e.data); };
+    r.onstop = async () => {
+      if (!s.spans.length) { setState('nothing kept'); return; }
+      try {
+        const blob = new Blob(mine, { type: r.mimeType || 'audio/webm' });
+        await api(`/api/take?id=${id}&spans=${encodeURIComponent(JSON.stringify(s.spans))}`, { method: 'POST', headers: { 'Content-Type': blob.type.split(';')[0] }, body: blob });
+        await refresh(); setState(`saved ${s.spans.length} paragraph${s.spans.length > 1 ? 's' : ''}`);
+      } catch (err) { setState('could not save the session: ' + err.message); }
+    };
+    recording = true; r.start(1000);
+    clearInterval(timer); timer = setInterval(() => setState(), 200);
+    setState();
+  }
+  const closeSpan = () => { const t = sessNow(); if (t - sess.segStart > 0.4) sess.spans.push({ seg: cur, from: +sess.segStart.toFixed(3), to: +t.toFixed(3) }); return t; };
+  function stopSession(keepCurrent) {
+    if (!sess) return;
+    if (keepCurrent) closeSpan();
+    const s = sess; sess = null; recording = false; clearInterval(timer);
+    s.recorder.stop(); setState('saving…');
+  }
+  function sessionNext() {
+    const t = closeSpan();
+    if (cur >= script.segments.length - 1) { stopSession(false); return; }
+    cur++; sess.segStart = t; renderList(); show();
+  }
+  function sessionFlub() { sess.segStart = sessNow(); setState('flubbed: read this paragraph again from the top'); }
+
+  async function startRec() {
+    if (!script) return;
+    if (!stream) { try { await openMic(); } catch (err) { setState('microphone blocked: ' + err.message); return; } }
+    stopPlay();
+    // Wait for real sound from the mic before recording. Just after it is opened (the first press on a page, or
+    // after changing mics) it delivers a second or so of dead silence, and anything said in that time is lost.
+    if (liveFrames < 12) {
+      setState('waking the microphone, wait…');
+      const t0 = performance.now();
+      while (liveFrames < 12 && performance.now() - t0 < 4000) await new Promise(r => setTimeout(r, 50));
+    }
+    if ($('mode').value === 'cont') { startSession(); return; }
+    const seg = cur, mine = [];
+    const r = new MediaRecorder(stream, MIME ? { mimeType: MIME, audioBitsPerSecond: 192000 } : undefined);
+    r.keep = true;
+    r.ondataavailable = e => { if (e.data.size) mine.push(e.data); };
+    r.onstop = async () => {
+      if (!r.keep) return;
+      const seconds = (r.stoppedAt - r.startedAt) / 1000;
+      try {
+        const blob = new Blob(mine, { type: r.mimeType || 'audio/webm' });
+        await api(`/api/take?id=${script.id}&seg=${seg}&seconds=${seconds.toFixed(2)}`, { method: 'POST', headers: { 'Content-Type': blob.type.split(';')[0] }, body: blob });
+        await refresh();
+      } catch (err) { setState('could not save the take: ' + err.message); }
+    };
+    recorder = r; recording = true; recStart = r.startedAt = performance.now();
+    r.start();
+    clearInterval(timer); timer = setInterval(() => setState(), 100);
+    setState();
+  }
+  function stopRec(keep) {
+    if (!recording) return;
+    if (sess) { stopSession(keep); return; }
+    recorder.keep = keep; recorder.stoppedAt = performance.now();
+    recorder.stop(); recording = false; clearInterval(timer); setState(keep ? 'saving…' : 'thrown away');
+  }
+  function flub() { if (!recording) return; if (sess) { sessionFlub(); return; } stopRec(false); startRec(); setState('flubbed, going again'); }
+  function keepAndNext() {
+    if (!recording) { startRec(); return; }
+    if (sess) { sessionNext(); return; }
+    stopRec(true);
+    if (cur < script.segments.length - 1) { cur++; renderList(); show(); startRec(); }
+  }
+  function stopPlay() { if (player) { player.pause(); player = null; } }
+  function playTake(take) {
+    const g = script.segments[cur]; take = take || g.takes.find(t => t.id === g.chosen); if (!take || recording) return;
+    stopPlay();
+    const a = player = new Audio(`/take?id=${script.id}&file=${take.file}`);
+    if (take.from != null) {             // a stretch of a longer session
+      a.addEventListener('loadedmetadata', () => { a.currentTime = take.from; }, { once: true });
+      a.addEventListener('timeupdate', () => { if (a.currentTime >= take.to) a.pause(); });
+    }
+    a.play();
+  }
+
+  /* ---------- controls ---------- */
+  try { const m = localStorage.getItem('studio-mode'); if (m === 'seg' || m === 'cont') $('mode').value = m; } catch (e) {}
+  $('mode').onchange = () => { if (!recording) hints(); };
+  hints();
+  $('script').onchange = openScript;
+  $('mic').onchange = () => openMic().catch(err => setState('microphone: ' + err.message));
+  $('rec').onclick = () => (recording ? stopRec(true) : startRec());
+  $('flub').onclick = flub;
+  $('play').onclick = () => playTake();
+  $('back').onclick = () => go(cur - 1);
+  $('fwd').onclick = () => go(cur + 1);
+  const nextTodo = () => { const S = script.segments; for (let k = 1; k <= S.length; k++) { const i = (cur + k) % S.length; if (needs(S[i])) return go(i); } setState('everything has a take'); };
+  $('todo').onclick = nextTodo;
+  document.addEventListener('keydown', e => {
+    if ((e.target.closest && e.target.closest('select')) || e.metaKey || e.ctrlKey || e.altKey || !script) return;
+    const k = e.key;
+    if (k === ' ') { e.preventDefault(); recording ? stopRec(true) : startRec(); }
+    else if (k === 'Enter') { e.preventDefault(); keepAndNext(); }
+    else if (k === 'Escape' && sess) { e.preventDefault(); stopSession(false); }
+    else if (k === 'f' || k === 'F' || k === 'Backspace') { e.preventDefault(); flub(); }
+    else if (k === 'p' || k === 'P') playTake();
+    else if (k === 'n' || k === 'N') nextTodo();
+    else if (k === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); $('prompter').scrollBy({ top: k === 'ArrowUp' ? -140 : 140 }); }
+    else if (k === 'c' || k === 'C') center();
+  });
+  // buttons keep focus after a click, and Space would then click them again as well as toggle recording
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
+
+  $('build').onclick = async () => {
+    const missing = script.segments.filter(needs).length;
+    const log = $('log'); log.hidden = false;
+    if (missing) { log.textContent = `${missing} segment${missing > 1 ? 's' : ''} still need a take. Record those first.`; return; }
+    $('build').disabled = true; log.textContent = 'Building: stitching takes and timing every word. The first run downloads a speech model, so it can take a few minutes…';
+    try { const r = await api('/api/build?id=' + script.id, { method: 'POST' }); log.textContent = r.log + (r.ok ? '\nDone.' : '\nThe build failed.'); }
+    catch (err) { log.textContent = 'The build failed: ' + err.message; }
+    $('build').disabled = false;
+  };
+
+  loadScripts().catch(err => { $('prompter').firstElementChild.textContent = 'Could not load scripts: ' + err.message; });
+})();
+</script>
+</body>
+</html>

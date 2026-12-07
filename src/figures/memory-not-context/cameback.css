@@ -1,0 +1,6 @@
+/* styles for the cameback figure; scope every rule under .f-cameback */
+.f-cameback .cell{fill:var(--rule);transition:fill .5s}
+.f-cameback .cell.on{fill:currentColor}
+.f-cameback .mem .cell.on{filter:var(--gf)}
+.f-cameback .track{fill:var(--rule)}
+.f-cameback .part.fade{transition:opacity .9s}

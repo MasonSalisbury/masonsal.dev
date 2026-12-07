@@ -1,0 +1,33 @@
+/* styles for the quarter figure; scope every rule under .f-quarter */
+.f-quarter svg{touch-action:pan-y;cursor:crosshair}
+.f-quarter .q-area{fill:currentColor;stroke:none;fill-opacity:0;transition:fill-opacity .8s}
+.f-quarter .q-area-on .q-area{fill-opacity:.2}
+.f-quarter .q-area-on .q-faint .q-area{fill-opacity:.07}
+.f-quarter svg .q-faint .ln{opacity:.45}
+.f-quarter .q-head{stroke:var(--text);stroke-width:1;opacity:.5}
+.f-quarter .q-tbl{width:100%;margin-top:8px;border-collapse:collapse;font:400 11px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.f-quarter .q-tbl th,.f-quarter .q-tbl td{padding:5px 0 5px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule-2);transition:opacity .8s,color .8s}
+.f-quarter .q-tbl thead th{font-weight:400;color:var(--muted);border-bottom-color:var(--rule)}
+.f-quarter .q-tbl th:first-child{padding-left:0;text-align:left}
+.f-quarter .q-tbl tbody th{font:500 12px/1.3 var(--sans);color:var(--text)}
+.f-quarter .q-tbl tbody th i{display:inline-block;width:10px;height:3px;margin-right:7px;vertical-align:middle;background:currentColor}
+.f-quarter .q-tbl tbody tr{color:inherit}
+.f-quarter .q-tbl tbody tr.c-mem th i{color:var(--c-mem)}
+.f-quarter .q-tbl tbody tr.c-oc th i{color:var(--c-oc)}
+.f-quarter .q-tbl tbody tr.c-cc th i{color:var(--c-cc)}
+.f-quarter .q-tbl tbody tr.c-early th i{color:var(--c-early)}
+.f-quarter .q-tbl td{color:var(--text)}
+.f-quarter .q-tbl tr.q-faint th,.f-quarter .q-tbl tr.q-faint td{color:var(--muted)}
+.f-quarter .q-tbl tr.c-mem td:nth-child(2){color:var(--c-mem);text-shadow:var(--bloom)}
+.f-quarter .q-tbl td.q-cost{position:relative;min-width:56px}
+.f-quarter .q-bar{position:absolute;right:0;bottom:-1px;height:2px;width:0;opacity:.55;transition:opacity .8s}
+.f-quarter .c-mem .q-bar{background:var(--c-mem)}
+.f-quarter .c-oc .q-bar{background:var(--c-oc)}
+.f-quarter .c-cc .q-bar{background:var(--c-cc)}
+.f-quarter .c-early .q-bar{background:var(--c-early)}
+.f-quarter .q-cost-on .q-tbl td:not(.q-cost),.f-quarter .q-cost-on .q-tbl thead th:not(.q-cost):not(:first-child){opacity:.35}
+.f-quarter .q-cost-on .q-bar{opacity:1;height:3px}
+.f-quarter .q-cost-on .q-tbl thead th.q-cost{color:var(--text)}
+.f-quarter .q-cost-on .c-mem td.q-cost{color:var(--c-mem);text-shadow:var(--bloom)}
+.f-quarter .q-cost-on .c-oc td.q-cost{color:var(--c-oc)}
+.f-quarter .q-cost-on .c-cc td.q-cost{color:var(--c-cc)}

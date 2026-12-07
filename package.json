@@ -1,0 +1,29 @@
+{
+  "name": "mason-log",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "traces": "node scripts/build-traces.mjs",
+    "smoke": "node scripts/smoke-fig.mjs",
+    "studio": "node scripts/studio.mjs",
+    "narration": "node scripts/lib-script.mjs",
+    "deploy": "astro build && wrangler deploy",
+    "audio": ".venv-audio\\Scripts\\python scripts/build-audio.py"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/josefin-sans": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "wrangler": "^4.171.0"
+  }
+}

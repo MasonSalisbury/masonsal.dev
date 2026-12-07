@@ -1,0 +1,10 @@
+// Cloudflare Workers, static files only: `npm run build` writes dist/, and this serves it at masonsal.dev.
+// Deploy by hand with `npm run deploy`; pushes to main deploy on their own once the repo is connected in the
+// Cloudflare dashboard (Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy`).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "masonsal-dev",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "masonsal.dev", "custom_domain": true }]
+}

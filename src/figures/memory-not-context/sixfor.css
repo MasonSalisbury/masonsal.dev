@@ -1,0 +1,10 @@
+/* styles for the sixfor figure; scope every rule under .f-sixfor */
+.f-sixfor .stock rect{opacity:.75}
+.f-sixfor .pair,.f-sixfor .model,.f-sixfor .bar-mid{transition:opacity .8s,fill .8s,filter .8s}
+.f-sixfor .tally{font-size:12px}
+.f-sixfor .tally b{transition:color .6s,text-shadow .6s}
+.f-sixfor .tally.is-full b{color:var(--cyan);text-shadow:var(--bloom)}
+.f-sixfor.cue-all .pair.is-in .bar-mid{filter:var(--gf)}
+.f-sixfor.cue-all .stock{opacity:.45}
+.f-sixfor.cue-models .model{fill:var(--text);font-weight:500}
+.f-sixfor.cue-models .pair rect{opacity:.4}

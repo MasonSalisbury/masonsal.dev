@@ -1,0 +1,31 @@
+/* styles for the hotel figure; scope every rule under .f-hotel */
+.f-hotel .hx{display:grid;gap:7px}
+.f-hotel .hm{display:flex;align-items:center;gap:8px;font:400 10.5px/1.2 var(--mono);color:var(--muted)}
+.f-hotel .hm-bar{position:relative;flex:1;height:3px;background:var(--rule)}
+.f-hotel .hm-bar i{position:absolute;inset:0;background:var(--cyan);transform-origin:left center;transform:scaleX(0)}
+.f-hotel .hm-s{min-width:74px;text-align:right}
+.f-hotel .is-squash .hm-s{color:var(--pink)}
+
+.f-hotel .cw{display:grid;border:1px solid var(--rule);padding:9px 10px;overflow:hidden}
+.f-hotel .pile,.f-hotel .after{grid-area:1/1;min-width:0;display:grid;gap:6px;align-content:start}
+.f-hotel .pile{transform-origin:top center}
+.f-hotel .sn{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;padding:1px 4px;margin:0 -4px;
+  font:400 11px/1.42 var(--mono);color:var(--neartext);transition:color .5s,background-color .5s}
+.f-hotel .tg{color:var(--muted);transition:color .5s}
+.f-hotel .rv .tg{color:var(--pink)}
+.f-hotel .sum{color:var(--text)}
+.f-hotel .sum .tg{color:var(--cyan)}
+.f-hotel .q{font-weight:500;transition:color .5s,text-shadow .5s}
+.f-hotel .sum + .msg{margin-top:8px}
+
+/* cues: emphasis only */
+.f-hotel .cue-fill .sn:not(.rv){color:var(--muted)}
+.f-hotel .cue-fill .rv{color:var(--text);background:var(--wash-p)}
+.f-hotel .cue-compact .sum{background:var(--wash)}
+.f-hotel .cue-compact .q{color:var(--cyan);text-shadow:var(--bloom)}
+.f-hotel .cue-compact .msg,.f-hotel .cue-ask .sum{color:var(--muted)}
+.f-hotel .cue-ask .msg{color:var(--text);background:var(--wash)}
+.f-hotel .cue-ask .msg .tg{color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){.f-hotel .sn,.f-hotel .tg,.f-hotel .q{transition:none}}
+
+.f-hotel .sn.dn .tt,.f-hotel .sn.dn .tg{color:var(--muted);opacity:.7}

@@ -1,0 +1,54 @@
+/* styles for the dial figure; scope every rule under .f-dial */
+.f-dial .dx{display:grid;gap:7px}
+.f-dial .fbar{margin-bottom:0}
+.f-dial .cap{margin:0;min-height:4.4em;font:400 10.5px/1.45 var(--mono);color:var(--muted)}
+.f-dial .cap b{font-weight:500;color:var(--text)}
+
+/* kinds: backend work and environment debugging */
+.f-dial .k-be{color:var(--cyan)}
+.f-dial .k-env{color:var(--brass)}
+
+/* the strip of history blocks; min-height holds the three moments so the page below never moves */
+.f-dial .strip{display:grid;gap:4px;align-content:start;min-height:266px}
+.f-dial .hb,.f-dial .hcur{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) 58px;gap:8px;width:100%;height:32px;
+  padding:0 7px;border:1px solid var(--rule);border-radius:0;overflow:hidden;text-align:left;font:400 10.5px/1 var(--mono);
+  transition:height .28s var(--ease),border-color .5s,background-color .5s}
+.f-dial .hb{cursor:pointer}
+.f-dial .hb:hover{border-color:currentColor}
+.f-dial .nm,.f-dial .lv{padding-top:5px;white-space:nowrap;overflow:hidden}
+.f-dial .nm{transition:opacity .5s}
+.f-dial .lv{text-align:right;color:var(--muted)}
+.f-dial .txl{position:relative;min-width:0}
+.f-dial .txl i{position:absolute;left:0;height:2px;background:currentColor;opacity:0;transition:opacity .28s}
+.f-dial .sm{position:absolute;left:0;top:5px;white-space:nowrap;color:var(--neartext);transition:opacity .28s}
+.f-dial .hb .txl i{opacity:.5}
+.f-dial .hb.is-full{border-color:color-mix(in srgb,currentColor 55%,transparent)}
+.f-dial .hb.is-full .txl{filter:var(--gf)}
+.f-dial .hb.is-line .nm{opacity:.62}
+
+/* current work: not a button, always in full */
+.f-dial .hcur{height:32px;border-style:dashed;color:var(--text);border-color:color-mix(in srgb,currentColor 45%,transparent)}
+.f-dial .hcur .txl i{opacity:.8}
+.f-dial .hcur .txl i:nth-child(1){top:9px;width:88%}
+.f-dial .hcur .txl i:nth-child(2){top:15px;width:70%}
+.f-dial .hcur .txl i:nth-child(3){top:21px;width:46%}
+.f-dial .dnow{font:400 10.5px/1.3 var(--mono);color:var(--muted)}
+
+/* budget: the two kinds trade places, the total stays at the mark */
+.f-dial .bud{display:grid;gap:5px}
+.f-dial .bud-h{display:flex;align-items:center;gap:12px;font:400 10.5px/1.2 var(--mono)}
+.f-dial .bud-h i{display:inline-block;width:8px;height:3px;margin-right:5px;background:currentColor;vertical-align:middle}
+.f-dial .bud-h b{margin-left:auto;font-weight:500;color:var(--text);transition:color .4s}
+.f-dial .bud-t{position:relative;display:flex;height:5px;background:var(--rule-2);overflow:hidden}
+.f-dial .bud-t i{flex:none;height:100%;background:currentColor;transition:width .28s var(--ease)}
+.f-dial .bud-t .k-cur{color:var(--muted);opacity:.7}
+.f-dial .bud-t u{position:absolute;top:0;bottom:0;width:1px;background:var(--text)}
+.f-dial .is-over .bud-h b{color:var(--pink)}
+.f-dial .is-under .bud-h b{color:var(--muted)}
+
+/* cues: light the blocks the sentence is about */
+.f-dial .cue-debug .hb.k-env,.f-dial .cue-fixed .hb.k-be{background:var(--wash-b);border-color:currentColor}
+.f-dial .cue-fixed .hb.k-be{background:var(--wash)}
+.f-dial .cue-debug .hb.k-be,.f-dial .cue-fixed .hb.k-env{opacity:.6}
+.f-dial .hb{transition:height .28s var(--ease),border-color .5s,background-color .5s,opacity .5s}
+@media (prefers-reduced-motion:reduce){.f-dial .hb,.f-dial .txl i,.f-dial .sm,.f-dial .bud-t i{transition:none}}

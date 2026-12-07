@@ -1,0 +1,16 @@
+/* styles for the walk figure; scope every rule under .f-walk */
+/* opacity is animated through the svg opacity attribute, so nothing here sets css opacity on drawn elements */
+.f-walk .w-n{margin-left:auto;color:var(--muted)}
+.f-walk .w-cap{min-height:2.9em;margin:6px 0 0;font:400 12px/1.45 var(--sans);color:var(--text);transition:color .5s}
+.f-walk .w-cap.is-cue{color:var(--cyan)}
+.f-walk .w-work{fill:var(--muted);fill-opacity:.32}
+.f-walk .w-tail{fill:var(--muted);fill-opacity:.5;stroke:none}
+.f-walk .w-tail.on{fill:var(--text);fill-opacity:.4;stroke:var(--text);stroke-width:1}
+.f-walk .w-cell{fill:none;stroke:var(--muted);stroke-width:1}
+.f-walk .w-cell.on{stroke:var(--cyan);fill:var(--wash);filter:var(--gf)}
+.f-walk .s-cur{stroke-width:1}
+.f-walk .w-frame{stroke-opacity:.5}
+.f-walk .w-x{fill:none;stroke:var(--pink);stroke-width:1.3}
+.f-walk .w-idea .s-cur{stroke-dasharray:3 3}
+.f-walk .fbtn:disabled{pointer-events:none}
+.f-walk .w-status{fill:var(--cyan);font:500 11px var(--mono)}

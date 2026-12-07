@@ -13,8 +13,8 @@ export const site = {
   ],
   links: [
     { label: 'GitHub', handle: 'MasonSalisbury', href: 'https://github.com/MasonSalisbury' },
+    { label: 'LinkedIn', handle: 'masonsalisbury', href: 'https://www.linkedin.com/in/masonsalisbury' },
     { label: 'Bluesky', handle: '@masonsal', href: 'https://bsky.app/profile/masonsal.bsky.social' },
     { label: 'X', handle: '@masonsalisbury2', href: 'https://x.com/masonsalisbury2' },
-    { label: 'LinkedIn', handle: 'masonsalisbury', href: 'https://www.linkedin.com/in/masonsalisbury' },
   ],
 };

@@ -20,6 +20,14 @@ The site is at https://masonsal.dev, served by Cloudflare Workers as plain files
 `draft: true` is reachable at its address with a "Draft" banner, hidden from search engines and left out of the
 feed and sitemap; remove the line to publish it.
 
+## Analytics
+
+The site keeps its own anonymous counts: pages opened, how far people scrolled, listen-along and short-version use,
+and which agents fetch the plain-text files. `src/scripts/track.js` sends an event; `worker/index.js` stores daily
+totals in a Cloudflare D1 database and serves the numbers at `/stats`. No cookies and nothing about a person. Cloudflare
+Web Analytics is also switched on for the domain (set in the Cloudflare dashboard, not in this repo). To try the
+counter locally: `npm run build`, then `npx wrangler dev`.
+
 ## Where things are
 
 | Path | What |
